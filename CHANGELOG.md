@@ -2,6 +2,15 @@
 
 Todos los cambios importantes de diseño y código se registrarán aquí.
 
+## [1.4.0] - 2026-12-15
+
+### Mejorado
+
+- Rehecho el render de NovaGenesis: se sustituyó el mosaico de rombos por cielo profundo, campos nebulosos y filamentos deterministas por semilla.
+- Galaxias espirales, cúmulos, agujeros negros, sistemas solares y planetas ahora tienen siluetas distintas y escalas visuales diferenciadas.
+- Añadidos HUD de región/semilla y barra de escala; se conserva el mapa procedural con zoom, arrastre, filtros y selección.
+- Quitada la superposición circular de texturas que borraba la forma específica de cada objeto.
+
 ## [1.3.0] - 2026-12-15
 
 ### Mejorado

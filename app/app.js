@@ -29,27 +29,80 @@ function chunkObjects(cx,cy){const r=rng(`${state.seed}/chunk/${cx}/${cy}`),o=[]
  add('cúmulo de galaxias','#bde0fe',96,1,1);add('galaxia','#7aa2ff',50,3,1);add('agujero negro','#000',21,1,0);add('antimateria','#00f5d4',29,2,1);add('sistema solar','#ffd166',15,5,2);add('planeta fértil','#48e5c2',7,8,2);add('planeta químico','#ffb703',7,5,3);add('planeta prebiótico','#ff8bd1',8,2,4);return o}
 function visibleObjects(c){const cam=state.camera.genesis,[x0,y0]=s2w(cam,c,0,0),[x1,y1]=s2w(cam,c,c.width,c.height),o=[];for(let cy=Math.floor(y0/900)-1;cy<=Math.floor(y1/900)+1;cy++)for(let cx=Math.floor(x0/900)-1;cx<=Math.floor(x1/900)+1;cx++)o.push(...chunkObjects(cx,cy));
  return o.filter(v=>cam.zoom<.45?['cúmulo de galaxias','galaxia','agujero negro'].includes(v.kind):cam.zoom<.9?!v.kind.startsWith('planeta'):true)}
-function drawGenesis(){const c=$('genesisCanvas'),x=c.getContext('2d'),cam=state.camera.genesis;x.fillStyle='#02040a';x.fillRect(0,0,c.width,c.height);drawMirrored(x,TEXTURES.genesis,c,cam,.34);
- const tile=cam.zoom<.45?118:cam.zoom<.9?76:cam.zoom<1.8?48:30,[wx0,wy0]=s2w(cam,c,0,0),[wx1,wy1]=s2w(cam,c,c.width,c.height);
- for(let wy=Math.floor(wy1/tile)*tile;wy>=Math.floor(wy0/tile)*tile;wy-=tile)for(let wx=Math.floor(wx0/tile)*tile;wx<wx1+tile;wx+=tile){const h=fbm(state.seed+'/height',wx/560,wy/560),m=fbm(state.seed+'/matter',wx/330+9,wy/330-4),[px,py]=w2s(cam,c,wx,wy),w=tile*cam.zoom+1,hh=w*.58,lift=(h-.5)*76*cam.zoom;
-  let col;if(h>.68)col=`hsla(145,72%,${25+m*25}%,.82)`;else if(h<.34)col=`hsla(275,70%,${18+m*20}%,.82)`;else if(m>.62)col=`hsla(45,85%,${26+m*18}%,.82)`;else col=`hsla(215,75%,${17+m*24}%,.82)`;
-  x.fillStyle=col;x.beginPath();x.moveTo(px,py+hh-lift);x.lineTo(px+w/2,py-lift);x.lineTo(px+w,py+hh-lift);x.lineTo(px+w/2,py+hh+12*cam.zoom-lift);x.closePath();x.fill();
-  x.fillStyle='rgba(0,0,0,.24)';x.beginPath();x.moveTo(px,py+hh-lift);x.lineTo(px+w/2,py+hh+12*cam.zoom-lift);x.lineTo(px+w/2,py+hh+34*cam.zoom);x.lineTo(px,py+hh+22*cam.zoom);x.closePath();x.fill();
-  x.strokeStyle='rgba(255,255,255,.06)';x.stroke();x.fillStyle='rgba(255,255,255,.05)';x.beginPath();x.ellipse(px+w/2,py+hh*.55-lift,w*.34,hh*.28,0,0,7);x.fill()}
- // Etiquetas de región tipo seedmap
- x.font='700 13px system-ui';x.textAlign='center';
- for(let gy=Math.floor(wy0/620)*620;gy<wy1+620;gy+=620)for(let gx=Math.floor(wx0/620)*620;gx<wx1+620;gx+=620){const h=fbm(state.seed+'/height',gx/560,gy/560),m=fbm(state.seed+'/matter',gx/330+9,gy/330-4),[lx,ly]=w2s(cam,c,gx+310,gy+310);const label=h>.68?'Campo fértil':h<.34?'Vacío lila':m>.62?'Química dorada':'Materia azul';x.fillStyle='rgba(3,7,18,.55)';const tw=x.measureText(label).width+16;x.fillRect(lx-tw/2,ly-14,tw,22);x.fillStyle='#eef6ff';x.fillText(label,lx,ly+2)}
- x.textAlign='left';
- state.objects.genesis=visibleObjects(c);const t=Date.now()/800;
- for(const o of state.objects.genesis){const[px,py]=w2s(cam,c,o.x,o.y),rad=Math.max(3,o.size*cam.zoom*(1+Math.sin(t+hashSeed(o.id)%9)*.05));
-  if(o.kind.includes('galaxia')&&TEXTURES.galaxy?.complete){x.save();x.globalCompositeOperation='screen';x.globalAlpha=.9;x.drawImage(TEXTURES.galaxy,px-rad*1.7,py-rad*1.7,rad*3.4,rad*3.4);x.restore()}
-  const g=x.createRadialGradient(px,py,0,px,py,rad*2.4);g.addColorStop(0,o.color);g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.beginPath();x.arc(px,py,rad*2.4,0,7);x.fill();x.fillStyle=o.color;x.beginPath();x.arc(px,py,Math.max(2,rad*.4),0,7);x.fill();
-  x.strokeStyle=state.selected===o.id?'#fff':'rgba(255,255,255,.55)';x.lineWidth=state.selected===o.id?3:1;x.beginPath();x.arc(px,py,rad,0,7);x.stroke();
-  x.fillStyle='#eef6ff';x.font='700 14px system-ui';x.textAlign='center';const icon=o.kind.includes('cúmulo')?'✦':o.kind==='galaxia'?'◉':o.kind==='agujero negro'?'●':o.kind==='antimateria'?'✧':o.kind==='sistema solar'?'☀':o.level>=4?'◍':o.level===3?'◆':'●';x.fillText(icon,px,py+5);x.textAlign='left';
-  if(cam.zoom>.62||o.kind.includes('cúmulo')){x.fillStyle='#eef6ff';x.font='700 12px system-ui';x.fillText(o.kind,px+rad+4,py+4)}}
- x.fillStyle='rgba(3,7,18,.88)';x.fillRect(16,16,930,76);x.fillStyle='#eef6ff';x.font='700 22px system-ui';x.fillText(`NovaGenesis infinito · LOD ${lodName(cam.zoom)} · zoom ${cam.zoom.toFixed(2)}`,28,45);
- x.font='15px system-ui';x.fillStyle='#a9bdd3';x.fillText('Verde=campo fértil · lila=vacío/antimateria · azul=materia · dorado=química · lejos solo lo grande',28,71);
- stats($('genesisStats'),[['∞ chunks','mapa procedural'],[state.objects.genesis.length,'objetos clicables'],[lodName(cam.zoom),'LOD'],[state.candidates.length,'candidatos'],['Atlas+E66','base común'],['rueda/arrastrar','explorar']])}
+function drawGenesis(){
+ const c=$('genesisCanvas'),x=c.getContext('2d'),cam=state.camera.genesis;
+ const [wx0,wy0]=s2w(cam,c,0,0),[wx1,wy1]=s2w(cam,c,c.width,c.height),t=Date.now()/1800;
+ const bg=x.createLinearGradient(0,0,c.width,c.height);bg.addColorStop(0,'#050817');bg.addColorStop(.52,'#080b1b');bg.addColorStop(1,'#030810');x.fillStyle=bg;x.fillRect(0,0,c.width,c.height);
+ // Infinite, seed-stable starfield with distant haze instead of repeated tiles.
+ const cell=900,minX=Math.floor(wx0/cell)-1,maxX=Math.floor(wx1/cell)+1,minY=Math.floor(wy0/cell)-1,maxY=Math.floor(wy1/cell)+1;
+ for(let cy=minY;cy<=maxY;cy++)for(let cx=minX;cx<=maxX;cx++){
+  const r=rng(`${state.seed}/cosmos/${cx}/${cy}`),bx=cx*cell,by=cy*cell;
+  for(let n=0;n<34;n++){
+   const sx=bx+r()*cell,sy=by+r()*cell,[px,py]=w2s(cam,c,sx,sy),q=r();
+   if(px<-3||py<-3||px>c.width+3||py>c.height+3)continue;
+   x.globalAlpha=.22+q*.62;x.fillStyle=q>.91?'#b8e4ff':'#e6edff';x.beginPath();x.arc(px,py,q>.97?1.8:1,0,Math.PI*2);x.fill();
+  }
+  x.globalAlpha=1;
+  // Soft nebula clouds are deterministic per world chunk and fade naturally at distance.
+  for(let n=0;n<2;n++){
+   const nx=bx+r()*cell,ny=by+r()*cell,[px,py]=w2s(cam,c,nx,ny),radius=(180+r()*210)*cam.zoom;
+   if(px<-radius*2||py<-radius*2||px>c.width+radius*2||py>c.height+radius*2)continue;
+   const hue=[197,225,275,166][Math.floor(r()*4)],g=x.createRadialGradient(px,py,0,px,py,radius);
+   g.addColorStop(0,`hsla(${hue},78%,58%,.12)`);g.addColorStop(.48,`hsla(${hue},76%,42%,.055)`);g.addColorStop(1,`hsla(${hue},70%,30%,0)`);
+   x.fillStyle=g;x.beginPath();x.ellipse(px,py,radius,radius*(.28+r()*.25),r()*Math.PI,0,Math.PI*2);x.fill();
+  }
+ }
+ x.globalAlpha=1;
+ // Long cosmic filaments provide structure across chunks without a visible grid.
+ const span=1800;
+ if(cam.zoom<1.6)for(let gy=Math.floor(wy0/span)-1;gy<=Math.floor(wy1/span)+1;gy++)for(let gx=Math.floor(wx0/span)-1;gx<=Math.floor(wx1/span)+1;gx++){
+  const r=rng(`${state.seed}/filament/${gx}/${gy}`),ax=gx*span+r()*span,ay=gy*span+r()*span,bx=(gx+1)*span+r()*span,by=(gy+1)*span+r()*span;
+  const [p0x,p0y]=w2s(cam,c,ax,ay),[p3x,p3y]=w2s(cam,c,bx,by),[p1x,p1y]=w2s(cam,c,ax+(bx-ax)*.32+(r()-.5)*500,ay+(by-ay)*.25+(r()-.5)*500),[p2x,p2y]=w2s(cam,c,ax+(bx-ax)*.68+(r()-.5)*500,ay+(by-ay)*.75+(r()-.5)*500);
+  if(Math.max(p0x,p1x,p2x,p3x)<-40||Math.min(p0x,p1x,p2x,p3x)>c.width+40||Math.max(p0y,p1y,p2y,p3y)<-40||Math.min(p0y,p1y,p2y,p3y)>c.height+40)continue;
+  x.beginPath();x.moveTo(p0x,p0y);x.bezierCurveTo(p1x,p1y,p2x,p2y,p3x,p3y);x.strokeStyle='rgba(105,151,216,.10)';x.lineWidth=Math.max(.6,2.4*cam.zoom);x.shadowColor='#69a8ff';x.shadowBlur=18*cam.zoom;x.stroke();x.shadowBlur=0;
+ }
+ // Region contours come from smooth seed fields; color encodes the field, not a tile.
+ const contourStep=86*cam.zoom;
+ if(contourStep>18){
+  for(let gy=Math.floor(wy0/360)*360;gy<wy1+360;gy+=360)for(let gx=Math.floor(wx0/360)*360;gx<wx1+360;gx+=360){
+   const field=fbm(state.seed+'/height',gx/560,gy/560),matter=fbm(state.seed+'/matter',gx/330+9,gy/330-4),[px,py]=w2s(cam,c,gx+180,gy+180),radius=250*cam.zoom;
+   if(px<-radius||py<-radius||px>c.width+radius||py>c.height+radius)continue;
+   const hue=field>.68?150:field<.34?276:matter>.62?43:211,alpha=.045+Math.abs(field-.5)*.11;
+   const g=x.createRadialGradient(px,py,8*cam.zoom,px,py,radius);g.addColorStop(0,`hsla(${hue},80%,56%,${alpha})`);g.addColorStop(1,`hsla(${hue},75%,38%,0)`);x.fillStyle=g;x.beginPath();x.ellipse(px,py,radius,radius*.68,(gx-gy)*.0004,0,Math.PI*2);x.fill();
+   if(cam.zoom>.72){x.beginPath();for(let k=0;k<=40;k++){const a=k*Math.PI/20,rr=radius*(.54+.05*Math.sin(3*a+field*9)+.025*Math.cos(5*a+matter*8)),qx=px+Math.cos(a)*rr,qy=py+Math.sin(a)*rr*.68;k?x.lineTo(qx,qy):x.moveTo(qx,qy)}x.closePath();x.strokeStyle=`hsla(${hue},68%,70%,.18)`;x.lineWidth=1;x.stroke()}
+  }
+ }
+ // Distinct silhouettes: clusters, spiral galaxies, black holes, systems and planets.
+ state.objects.genesis=visibleObjects(c);
+ for(const o of state.objects.genesis){
+  const [px,py]=w2s(cam,c,o.x,o.y),base=o.size*cam.zoom,rad=Math.max(o.kind.includes('cúmulo')?18:5,base),selected=state.selected===o.id;
+  const glowColor=o.kind==='agujero negro'?'rgba(130,170,255,.2)':o.kind==='antimateria'?'rgba(212,98,255,.42)':o.kind==='galaxia'?'rgba(130,170,255,.35)':o.color;
+  const glow=x.createRadialGradient(px,py,1,px,py,rad*2.2);glow.addColorStop(0,glowColor);glow.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=glow;x.beginPath();x.arc(px,py,rad*2.2,0,Math.PI*2);x.fill();
+  if(o.kind.includes('cúmulo')){
+   for(let i=0;i<11;i++){const a=i*2.399,rr=rad*(.18+(i%4)*.16),sx=px+Math.cos(a)*rr,sy=py+Math.sin(a)*rr*.56,sz=Math.max(1.5,rad*(.035+(i%3)*.008));x.fillStyle=i%3?'#8db8ff':'#e4d6ff';x.beginPath();x.arc(sx,sy,sz,0,Math.PI*2);x.fill()}
+   x.strokeStyle='rgba(191,222,255,.48)';x.lineWidth=1;x.beginPath();x.ellipse(px,py,rad,rad*.48,-.22,0,Math.PI*2);x.stroke();
+  }else if(o.kind==='galaxia'){
+   x.save();x.translate(px,py);x.rotate((hashSeed(o.id)%100)/100-0.5);x.scale(1,.48);
+   for(let arm=0;arm<3;arm++){x.beginPath();for(let k=0;k<=70;k++){const a=arm*Math.PI*2/3+k*.105,rr=rad*(.04+k*.012),qx=Math.cos(a)*rr,qy=Math.sin(a)*rr;k?x.lineTo(qx,qy):x.moveTo(qx,qy)}x.strokeStyle='rgba(166,198,255,.72)';x.lineWidth=Math.max(1,rad*.035);x.shadowColor='#8ebaff';x.shadowBlur=10;x.stroke()}
+   const core=x.createRadialGradient(0,0,0,0,0,rad*.32);core.addColorStop(0,'#fff');core.addColorStop(.35,'#c7e4ff');core.addColorStop(1,'rgba(119,158,255,0)');x.fillStyle=core;x.beginPath();x.arc(0,0,rad*.32,0,Math.PI*2);x.fill();x.restore();
+  }else if(o.kind==='agujero negro'){
+   x.save();x.translate(px,py);x.rotate(-.25);x.strokeStyle='rgba(255,169,94,.85)';x.lineWidth=Math.max(2,rad*.13);x.shadowColor='#ff874a';x.shadowBlur=rad*.8;x.beginPath();x.ellipse(0,0,rad*1.42,rad*.5,0,0,Math.PI*2);x.stroke();x.shadowBlur=0;x.fillStyle='#02030a';x.beginPath();x.arc(0,0,rad*.52,0,Math.PI*2);x.fill();x.strokeStyle='#e7d7ff';x.lineWidth=1.5;x.beginPath();x.ellipse(0,0,rad*1.02,rad*.35,0,Math.PI,Math.PI*2);x.stroke();x.restore();
+  }else if(o.kind==='antimateria'){
+   x.strokeStyle='rgba(231,126,255,.75)';x.lineWidth=Math.max(1,rad*.07);x.setLineDash([rad*.18,rad*.12]);x.beginPath();x.ellipse(px,py,rad*1.2,rad*.75,-.4,0,Math.PI*2);x.stroke();x.setLineDash([]);x.fillStyle='rgba(219,102,255,.18)';x.beginPath();x.arc(px,py,rad*.48,0,Math.PI*2);x.fill();
+  }else if(o.kind==='sistema solar'){
+   x.strokeStyle='rgba(255,210,126,.38)';for(let k=1;k<=3;k++){x.beginPath();x.ellipse(px,py,rad*k*.34,rad*k*.14,-.2,0,Math.PI*2);x.stroke()}x.fillStyle='#fff0bb';x.shadowColor='#ffc768';x.shadowBlur=rad;x.beginPath();x.arc(px,py,Math.max(2,rad*.13),0,Math.PI*2);x.fill();x.shadowBlur=0;
+  }else{
+   const pg=x.createRadialGradient(px-rad*.35,py-rad*.42,0,px,py,rad);pg.addColorStop(0,o.level>=4?'#ffe9fa':o.level===3?'#fff0c1':'#d7f7ff');pg.addColorStop(.35,o.color);pg.addColorStop(1,'#07101d');x.fillStyle=pg;x.beginPath();x.arc(px,py,Math.max(2,rad*.48),0,Math.PI*2);x.fill();
+  }
+  if(selected){x.strokeStyle='#fff';x.lineWidth=2;x.setLineDash([4,4]);x.beginPath();x.arc(px,py,rad*1.35,0,Math.PI*2);x.stroke();x.setLineDash([])}
+  if(cam.zoom>.68||o.kind.includes('cúmulo')){x.font='600 11px Manrope,system-ui';const label=o.kind.replace(' de galaxias','');const tw=x.measureText(label).width;x.fillStyle='rgba(4,8,18,.76)';x.fillRect(px+rad+7,py-10,tw+12,19);x.fillStyle='#e9f1ff';x.fillText(label,px+rad+13,py+4)}
+ }
+ // Vignette and scale/coordinate HUD.
+ const vignette=x.createRadialGradient(c.width*.5,c.height*.48,c.height*.2,c.width*.5,c.height*.48,c.width*.78);vignette.addColorStop(0,'rgba(0,0,0,0)');vignette.addColorStop(1,'rgba(0,2,10,.5)');x.fillStyle=vignette;x.fillRect(0,0,c.width,c.height);
+ x.fillStyle='rgba(4,8,18,.84)';x.fillRect(16,16,560,66);x.fillStyle='#f0f5ff';x.font='700 18px Manrope,system-ui';x.fillText(`NovaGenesis · ${lodName(cam.zoom)}`,29,42);x.fillStyle='#98aabe';x.font='11px Manrope,system-ui';x.fillText(`Zoom ${cam.zoom.toFixed(2)}×  ·  región ${Math.floor(cam.x/900)}, ${Math.floor(cam.y/900)}  ·  semilla ${state.seed}`,29,62);
+ x.strokeStyle='rgba(216,230,255,.72)';x.lineWidth=2;x.beginPath();x.moveTo(c.width-118,c.height-30);x.lineTo(c.width-48,c.height-30);x.moveTo(c.width-118,c.height-34);x.lineTo(c.width-118,c.height-26);x.moveTo(c.width-48,c.height-34);x.lineTo(c.width-48,c.height-26);x.stroke();x.fillStyle='#c5d4e4';x.font='10px Manrope,system-ui';x.fillText(`${Math.round(70/cam.zoom)} u`,c.width-108,c.height-38);
+ stats($('genesisStats'),[['∞ chunks','mapa procedural'],[state.objects.genesis.length,'objetos visibles'],[lodName(cam.zoom),'escala activa'],[state.candidates.length,'candidatos'],['Atlas + E66','base común'],['rueda / arrastrar','navegación']]);
+}
 function drawTerra(){const c=$('terraCanvas'),x=c.getContext('2d'),cam=state.camera.terra,sys=state.systems[0];if(!sys)return;
  const bg=x.createRadialGradient(c.width*.62,c.height*.48,0,c.width*.62,c.height*.48,780);bg.addColorStop(0,'#102a4d');bg.addColorStop(1,'#02040a');x.fillStyle=bg;x.fillRect(0,0,c.width,c.height);
  const r=rng(state.seed+'/stars');x.fillStyle='#fff';for(let i=0;i<280;i++){x.globalAlpha=.25+r()*.75;x.fillRect(r()*c.width,r()*c.height,2,2)}x.globalAlpha=1;
@@ -110,15 +163,15 @@ document.querySelectorAll('.tabs button').forEach(btn=>btn.addEventListener('cli
 $('candidates').addEventListener('input',e=>$('candidatesOut').textContent=e.target.value);$('anti').addEventListener('input',e=>$('antiOut').textContent=e.target.value+'%');
 $('generate').addEventListener('click',generate);
 $('extract').addEventListener('click',()=>{const best=[...state.markers].sort((a,b)=>b.level-a.level)[0];log(best?`Extraído ${best.target} nivel ${best.level} a Laboratorio Somático con cápsula.`:'Sin marcadores.');document.querySelector('[data-tab="somatico"]').click()});
-function attachMap(canvasId,key,infoId,pan=true){const canvas=$(canvasId);let drag=null,moved=false;
+function attachMap(canvasId,key,infoId){const canvas=$(canvasId);let drag=null,moved=false;
  canvas.addEventListener('wheel',e=>{e.preventDefault();const cam=state.camera[key];cam.zoom=Math.max(.24,Math.min(5,cam.zoom*(e.deltaY<0?1.14:.88)));renderActive()},{passive:false});
  canvas.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,camX:state.camera[key].x,camY:state.camera[key].y};moved=false;canvas.setPointerCapture(e.pointerId)});
- canvas.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)>4)moved=true;if(!pan)return;state.camera[key].x=drag.camX-dx/state.camera[key].zoom;state.camera[key].y=drag.camY-dy/state.camera[key].zoom;renderActive()});
+ canvas.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)>4)moved=true;state.camera[key].x=drag.camX-dx/state.camera[key].zoom;state.camera[key].y=drag.camY-dy/state.camera[key].zoom;renderActive()});
  canvas.addEventListener('pointerup',e=>{if(drag&&!moved){const rect=canvas.getBoundingClientRect(),mx=(e.clientX-rect.left)*canvas.width/rect.width,my=(e.clientY-rect.top)*canvas.height/rect.height,cam=state.camera[key];let best=null,bd=1e9;for(const o of state.objects[key]){const[px,py]=w2s(cam,canvas,o.x,o.y),d=Math.hypot(px-mx,py-my);if(d<bd){bd=d;best=o}}
   if(best&&bd<90){state.selected=best.id;$(infoId).innerHTML=`<strong>${best.kind} · ${best.id}</strong><br>${best.info}<br><small>Atlas vivo · E66 base · nivel ${best.level}</small>`;log(`Seleccionado ${best.kind} ${best.id}`)}}drag=null;renderActive()})}
-attachMap('genesisCanvas','genesis','genesisInfo');attachMap('terraCanvas','terra','terraInfo',false); // NovaTerra: arrastrar rota el planeta, no panea la cámara
+attachMap('genesisCanvas','genesis','genesisInfo');attachMap('terraCanvas','terra','terraInfo');
 document.querySelectorAll('[data-zoom]').forEach(b=>b.addEventListener('click',()=>{const[key,dir]=b.dataset.zoom.split(':');state.camera[key].zoom=Math.max(.24,Math.min(5,state.camera[key].zoom*(dir==='1'?1.25:.8)));renderActive()}));
-document.querySelectorAll('[data-reset]').forEach(b=>b.addEventListener('click',()=>{state.camera[b.dataset.reset]={x:0,y:0,zoom:b.dataset.reset==='genesis'?.55:1};if(b.dataset.reset==='terra'&&state.terraRot)state.terraRot={x:.35,y:.6};renderActive()}));
+document.querySelectorAll('[data-reset]').forEach(b=>b.addEventListener('click',()=>{state.camera[b.dataset.reset]={x:0,y:0,zoom:b.dataset.reset==='genesis'?.55:1};renderActive()}));
 // Armas NovaTerra
 const terraTools=document.createElement('div');terraTools.className='brushes';terraTools.innerHTML=[['asteroid','Asteroide'],['laser','Láser'],['blackhole','Agujero negro'],['antimatter','Antimateria'],['heal','Reparar']].map(([id,label])=>`<button data-weapon="${id}" class="${id==='asteroid'?'active':''}">${label}</button>`).join('');$('terraCanvas').before(terraTools);
 document.querySelectorAll('[data-weapon]').forEach(b=>b.addEventListener('click',()=>{state.weapon=b.dataset.weapon;document.querySelectorAll('[data-weapon]').forEach(v=>v.classList.remove('active'));b.classList.add('active');log('Arma NovaTerra: '+state.weapon);renderActive()}));
@@ -253,12 +306,6 @@ drawTerra=function(){
  x.font='15px system-ui';x.fillStyle='#a9bdd3';x.fillText('Solo planeta detalle: arrastra para rotar · rueda zoom · doble clic impacto · sin planetas orbitando mezclados',28,71);
  stats($('terraStats'),[[state.planetHealth+'%','salud planeta'],[state.craters.length,'cráteres'],[state.weapon,'arma'],[state.atmosphere+'%','atmósfera'],[state.ocean+'%','océano'],['3D','esfera rotable']]);
 };
-// NovaGenesis: representación con imagen circular para galaxias y planetas
-const drawGenesisBeforeImages=drawGenesis;
-drawGenesis=function(){drawGenesisBeforeImages();const c=$('genesisCanvas'),x=c.getContext('2d'),cam=state.camera.genesis;
- for(const o of state.objects.genesis){const[px,py]=w2s(cam,c,o.x,o.y),rad=Math.max(10,o.size*cam.zoom);const img=o.kind.includes('galaxia')?TEXTURES.galaxy:o.kind.includes('planeta')?TEXTURES.terra:null;if(!img?.complete)continue;
-  x.save();x.beginPath();x.arc(px,py,rad,0,7);x.clip();x.globalAlpha=.92;x.drawImage(img,px-rad,py-rad,rad*2,rad*2);x.restore();x.strokeStyle='rgba(255,255,255,.65)';x.beginPath();x.arc(px,py,rad,0,7);x.stroke()}};
-
 // --- Somático navegable: cámara, zoom, fuego con límite y agentes que mueren/nacen ---
 state.somaticCam={x:0,y:0,zoom:1};state.somaticMode='paint';state.fireAge={};
 const somaticNav=document.createElement('div');somaticNav.className='brushes';
