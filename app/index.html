@@ -9,12 +9,13 @@
 <body>
   <header class="topbar">
     <div>
+      <span class="eyebrow">OBSERVATORIO CIENTÍFICO · PROTOTIPO</span>
       <h1>Gen2Z</h1>
       <p>NovaGenesis · NovaTerra · Laboratorio Somático · Atlas vivo · E66</p>
     </div>
     <div class="controls">
       <label>Semilla <input id="seed" value="gen2z-demo"></label>
-      <label>Candidatos <input id="candidates" type="range" min="100" max="20000" step="100" value="2000"><span id="candidatesOut">700</span></label>
+      <label>Candidatos <input id="candidates" type="range" min="100" max="20000" step="100" value="2000"><span id="candidatesOut">2000</span></label>
       <label>Antiestancamiento <input id="anti" type="range" min="0" max="100" value="65"><span id="antiOut">65%</span></label>
       <button id="generate">Generar universo</button>
       <button id="extract">Extraer mejor planeta</button>
@@ -36,6 +37,9 @@
         <p>Universo completo: galaxias, cúmulos, agujeros negros, antimateria, campos con signo, fertilidad, vida posible y marcadores Atlas. No es un primario: es exploración derivada y medible.</p>
       </div>
       <div class="map-tools"><button data-zoom="genesis:-1">−</button><button data-zoom="genesis:1">+</button><button data-reset="genesis">Centrar</button><span>Rueda: zoom · arrastrar: mover · clic: información</span></div>
+      <div class="map-legend" aria-label="Leyenda de campos científicos">
+        <span><i class="legend-dot matter"></i>Materia y energía</span><span><i class="legend-dot fertile"></i>Condiciones fértiles</span><span><i class="legend-dot chemistry"></i>Química compleja</span><span><i class="legend-dot unknown"></i>Vacío / región incierta</span>
+      </div>
       <canvas id="genesisCanvas" width="1180" height="620"></canvas>
       <div id="genesisInfo" class="info-panel">Haz clic en una galaxia, cúmulo, agujero negro, antimateria o planeta fértil.</div>
       <div id="genesisStats" class="stats"></div>

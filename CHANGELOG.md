@@ -2,6 +2,15 @@
 
 Todos los cambios importantes de diseño y código se registrarán aquí.
 
+## [1.3.0] - 2026-12-15
+
+### Mejorado
+
+- Renovada la interfaz de la app visual con jerarquía tipográfica, navegación sticky, tarjetas, estados, controles consistentes y adaptación a móvil.
+- Añadida leyenda visible para leer los colores del mapa NovaGenesis.
+- Diferenciados los motores externos comprobados de los modelos demostrativos que corren en el navegador.
+- Corregido el valor inicial mostrado para el control de candidatos.
+
 ## [1.2.0] - 2026-12-15
 
 ### Corregido

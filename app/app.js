@@ -279,15 +279,15 @@ window.addEventListener('pointerup',()=>somaticDrag=null);
 // --- Prototipo funcional: órbitas RK4, química, evolución y export ---
 state.functional={bodies:[{name:'estrella',mass:1.989e30,pos:[0,0],vel:[0,0]},{name:'planeta',mass:5.97e24,pos:[1.496e11,0],vel:[0,29780]}],generation:0,agents:Array.from({length:60},(_,i)=>({speed:i/60,sense:Math.random(),metabolism:Math.random(),curiosity:Math.random()}))};
 function functionalPanel(){
- const box=document.createElement('div');box.className='info-panel';box.innerHTML=`<strong>Prototipo funcional Gen2Z-1</strong><br>
- <button id="runOrbit">Integrar órbita RK4 30 días</button> <button id="runReaction">Reacción H+O</button> <button id="runEvolution">Evolucionar agentes</button> <button id="exportExperiment">Exportar experimento JSON</button>
- <div id="functionalOut" style="margin-top:10px">Órbitas con gravedad real, reacciones con entalpía, evolución con genoma/herencia/mutación y export reproducible.</div>`;
+ const box=document.createElement('div');box.className='info-panel';box.innerHTML=`<strong>Experimentos locales · modelos de demostración</strong><br>
+ <button id="runOrbit">Órbita local · 30 días</button> <button id="runReaction">Ejemplo H + O</button> <button id="runEvolution">Evolucionar agentes</button> <button id="exportExperiment">Exportar experimento JSON</button>
+ <div id="functionalOut" style="margin-top:10px">Estas demostraciones corren en el navegador y no sustituyen los motores científicos conectados.</div>`;
  $('scienceStats').after(box);
  $('runOrbit').addEventListener('click',()=>{
    const G=6.67430e-11;let bodies=state.functional.bodies.map(b=>({name:b.name,mass:b.mass,pos:[...b.pos],vel:[...b.vel]}));
    const acc=bs=>bs.map((a,i)=>{let ax=0,ay=0;bs.forEach((b,j)=>{if(i===j)return;const dx=b.pos[0]-a.pos[0],dy=b.pos[1]-a.pos[1],r2=dx*dx+dy*dy+1e6,r=Math.sqrt(r2),s=G*b.mass/(r2*r);ax+=dx*s;ay+=dy*s});return[ax,ay]});
    for(let step=0;step<720;step++){const dt=3600,a=acc(bodies);bodies=bodies.map((b,i)=>({name:b.name,mass:b.mass,pos:[b.pos[0]+b.vel[0]*dt+.5*a[i][0]*dt*dt,b.pos[1]+b.vel[1]*dt+.5*a[i][1]*dt*dt],vel:[b.vel[0]+a[i][0]*dt,b.vel[1]+a[i][1]*dt]}))}
-   const r=Math.hypot(...bodies[1].pos)/1.496e11;$('functionalOut').textContent=`Órbita integrada 30 días: radio final ${r.toFixed(3)} UA · velocidad ${Math.hypot(...bodies[1].vel).toFixed(0)} m/s`;
+   const r=Math.hypot(...bodies[1].pos)/1.496e11;$('functionalOut').textContent=`Demo orbital simplificada · 30 días: radio final ${r.toFixed(3)} UA · velocidad ${Math.hypot(...bodies[1].vel).toFixed(0)} m/s`;
  });
  $('runReaction').addEventListener('click',()=>{$('functionalOut').textContent='H + O → H2O · entalpía -285.8 kJ/mol · exotérmica · registrada como experimento somático'});
  $('runEvolution').addEventListener('click',()=>{
@@ -307,9 +307,13 @@ functionalPanel();
 
 // --- REBOUND verificado, química completa y vida emergente en app ---
 const realPanel=document.createElement('div');realPanel.className='info-panel';
-realPanel.innerHTML=`<strong>Motores reales conectados</strong><br>
-REBOUND real verificado fuera del navegador: Tierra a=1.000000 UA tras 1 año, e=0.0167, integrador IAS15.<br>
-<button id="runLife">Simular vida emergente</button> <button id="runChem">Química Na+Cl</button> <span id="realOut"></span>`;
+realPanel.innerHTML=`<strong>Motores y modelos · estado del prototipo</strong>
+<div class="engine-grid">
+ <div class="engine-card"><b>REBOUND · adaptador Python</b><span class="engine-state">Prueba registrada</span><span>IAS15 · Sol + Tierra · 1 año · ejecución externa al navegador</span></div>
+ <div class="engine-card"><b>Química · Gen2Z-1</b><span class="engine-state">118 elementos disponibles</span><span>Reglas y entalpías conocidas en el módulo Python</span></div>
+ <div class="engine-card"><b>Vida emergente · demo web</b><span>Modelo exploratorio local con membrana, catálisis y replicación</span><span>La demostración del navegador no valida vida artificial</span></div>
+</div>
+<button id="runLife">Ejecutar demo de vida</button> <button id="runChem">Ver ejemplo Na + Cl</button> <span id="realOut"></span>`;
 $('scienceStats').after(realPanel);
 $('runLife').addEventListener('click',()=>{
  let pop=Array.from({length:40},()=>({membrane:Math.random(),catalysis:Math.random(),replication:Math.random(),repair:Math.random(),energy:20}));
