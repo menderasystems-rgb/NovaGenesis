@@ -1,0 +1,23 @@
+{
+  "schema_version": "0.1.0",
+  "id": "toy_sterile_frozen",
+  "name": "Mundo helado estéril",
+  "expected_level": 1,
+  "fertility_vector": {
+    "energy": 0.1,
+    "matter": 0.5,
+    "stability": 0.8,
+    "chemistry": 0.1,
+    "information": 0.0,
+    "time": 0.7,
+    "uncertainty": 0.2
+  },
+  "evidence": [
+    "low_energy",
+    "frozen_surface"
+  ],
+  "refutation_test": "Si aparece medio líquido persistente, reevaluar.",
+  "trap_type": "sterile",
+  "seed_stream": "toy/sterile_frozen",
+  "notes": "Caso de calibración Gen2Z-0; no es afirmación científica."
+}

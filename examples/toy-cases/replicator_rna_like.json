@@ -1,0 +1,24 @@
+{
+  "schema_version": "0.1.0",
+  "id": "toy_replicator_rna_like",
+  "name": "Replicador tipo ARN",
+  "expected_level": 5,
+  "fertility_vector": {
+    "energy": 0.8,
+    "matter": 0.8,
+    "stability": 0.7,
+    "chemistry": 0.9,
+    "information": 0.8,
+    "time": 0.8,
+    "uncertainty": 0.25
+  },
+  "evidence": [
+    "replication",
+    "variation",
+    "selection"
+  ],
+  "refutation_test": "Si la copia es exacta sin variación, bajar a química compleja.",
+  "trap_type": "none",
+  "seed_stream": "toy/replicator_rna_like",
+  "notes": "Caso de calibración Gen2Z-0; no es afirmación científica."
+}

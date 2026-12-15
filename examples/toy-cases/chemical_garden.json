@@ -1,0 +1,23 @@
+{
+  "schema_version": "0.1.0",
+  "id": "toy_chemical_garden",
+  "name": "Jardín químico sin herencia",
+  "expected_level": 3,
+  "fertility_vector": {
+    "energy": 0.7,
+    "matter": 0.8,
+    "stability": 0.6,
+    "chemistry": 0.9,
+    "information": 0.1,
+    "time": 0.6,
+    "uncertainty": 0.3
+  },
+  "evidence": [
+    "complex_chemistry",
+    "no_replication"
+  ],
+  "refutation_test": "Si aparece copia con variación, subir a nivel 5.",
+  "trap_type": "chemical_without_heredity",
+  "seed_stream": "toy/chemical_garden",
+  "notes": "Caso de calibración Gen2Z-0; no es afirmación científica."
+}

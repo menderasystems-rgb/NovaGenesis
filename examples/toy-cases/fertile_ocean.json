@@ -1,0 +1,24 @@
+{
+  "schema_version": "0.1.0",
+  "id": "toy_fertile_ocean",
+  "name": "Océano fértil estable",
+  "expected_level": 2,
+  "fertility_vector": {
+    "energy": 0.8,
+    "matter": 0.8,
+    "stability": 0.9,
+    "chemistry": 0.6,
+    "information": 0.2,
+    "time": 0.9,
+    "uncertainty": 0.2
+  },
+  "evidence": [
+    "liquid_medium",
+    "energy_gradient",
+    "stable_orbit"
+  ],
+  "refutation_test": "Si el gradiente energético desaparece, bajar a nivel 1.",
+  "trap_type": "none",
+  "seed_stream": "toy/fertile_ocean",
+  "notes": "Caso de calibración Gen2Z-0; no es afirmación científica."
+}

@@ -116,3 +116,22 @@ Para cerrar la fase 2, Sr. Mendrek puede detallar:
 - Qué puertas éticas/científicas son duras y cuáles avisan.
 
 Hasta que eso se detalle, estos contratos son borrador ejecutable, no dogma.
+
+
+## Cierre recomendado y esteroidado de la fase 2
+
+Sr. Mendrek delega el detalle: se aplica lo más recomendable y esteroidado posible.
+
+Decisiones cerradas por defecto:
+
+- **IDs:** prefijo de tipo + identificador estable legible; nunca reutilizar IDs.
+- **Esquemas:** estrictos, `additionalProperties: false`, versión semántica y validación automática.
+- **Event log:** JSONL append-only en Gen2Z-0; PostgreSQL cuando escale. Hash encadenado obligatorio.
+- **Presupuesto inicial:** timeout por candidato, timeout por campaña, límite de memoria por experimento y registro de coste siempre.
+- **Fallos que paran campaña:** contaminación no declarada, error de esquema masivo, explosión de coste, puerta ética y puerta científica.
+- **Fallos que se registran y continúan:** colapso, esterilidad, trivialidad, inestabilidad numérica aislada y error de motor externo recuperable.
+- **Adaptadores primeros:** REBOUND externo, Basilisk/Orekit tras API, climlab, Mesa y OpenSpace como referencia/visualizador.
+- **Puertas duras:** no tocar primario, no copiar código propietario, no afirmar descubrimiento sin predicción contrastada, no ejecutar código generado fuera de sandbox.
+- **Validación:** `tools/validate_schemas.py` debe pasar antes de aceptar ejemplos o fixtures nuevos.
+
+Con esto la fase 2 queda cerrada para Gen2Z-0. Cambios futuros entran por versión nueva de esquema, no reescribiendo historia.

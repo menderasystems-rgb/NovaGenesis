@@ -1,0 +1,23 @@
+{
+  "schema_version": "0.1.0",
+  "id": "toy_matter_no_energy",
+  "name": "Materia sin energía útil",
+  "expected_level": 1,
+  "fertility_vector": {
+    "energy": 0.1,
+    "matter": 1.0,
+    "stability": 0.9,
+    "chemistry": 0.3,
+    "information": 0.0,
+    "time": 0.9,
+    "uncertainty": 0.3
+  },
+  "evidence": [
+    "rich_matter",
+    "no_gradients"
+  ],
+  "refutation_test": "Si aparecen gradientes persistentes, reevaluar.",
+  "trap_type": "matter_without_energy",
+  "seed_stream": "toy/matter_no_energy",
+  "notes": "Caso de calibración Gen2Z-0; no es afirmación científica."
+}

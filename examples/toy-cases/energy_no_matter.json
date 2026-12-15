@@ -1,0 +1,23 @@
+{
+  "schema_version": "0.1.0",
+  "id": "toy_energy_no_matter",
+  "name": "Energía sin materia",
+  "expected_level": 1,
+  "fertility_vector": {
+    "energy": 1.0,
+    "matter": 0.1,
+    "stability": 0.5,
+    "chemistry": 0.1,
+    "information": 0.0,
+    "time": 0.5,
+    "uncertainty": 0.3
+  },
+  "evidence": [
+    "high_energy",
+    "low_matter_diversity"
+  ],
+  "refutation_test": "Si aumenta diversidad material, reevaluar.",
+  "trap_type": "energy_without_matter",
+  "seed_stream": "toy/energy_no_matter",
+  "notes": "Caso de calibración Gen2Z-0; no es afirmación científica."
+}

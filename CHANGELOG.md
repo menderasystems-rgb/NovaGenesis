@@ -2,6 +2,13 @@
 
 Todos los cambios importantes de diseño y código se registrarán aquí.
 
+## [0.7.0] - 2026-12-15
+
+### Añadido
+
+- Cierre recomendado y esteroidado de la fase 2: IDs, esquemas estrictos, event log, presupuestos, fallos que paran campaña, adaptadores primeros, puertas duras y validación automática.
+- Fase 3 inicial: ocho casos de juguete de calibración, esquema `toy-case`, validador `tools/validate_schemas.py` y criterios de paso.
+
 ## [0.6.0] - 2026-12-15
 
 ### Añadido
