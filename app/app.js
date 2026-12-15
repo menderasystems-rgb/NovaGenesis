@@ -78,18 +78,18 @@ const periodic='H He Li Be B C N O F Ne Na Mg Al Si P S Cl Ar K Ca Sc Ti V Cr Mn
 const reactive=new Set(['H','O','Na','K','Cl','F','P','S','U','Pu','antimatter','fire','energy']);
 function resetSomatic(render=true){const cols=128,rows=72;state.somatic=Array.from({length:rows},(_,j)=>Array.from({length:cols},(_,i)=>{const h=fbm(state.seed+'/somatic',i/18,j/18);return h<.38?'water':h<.46?'sand':h>.78?'rock':h>.68?'forest':'grass'}));
  const r=rng(state.seed+'/agents');state.agents=Array.from({length:90},()=>({x:r()*cols,y:r()*rows,hp:50+r()*50,kind:r()>.82?'depredador':'herbívoro'}));state.tick=0;if(render)drawSomatic()}
-function drawSomatic(){const c=$('somaticCanvas'),x=c.getContext('2d'),rows=state.somatic.length,cols=state.somatic[0].length,cw=c.width/cols,ch=c.height/rows;
+function drawSomatic(){const c=$('somaticCanvas'),x=c.getContext('2d'),rows=state.somatic.length,cols=state.somatic[0].length,cam=state.somaticCam||{x:0,y:0,zoom:1},cw=c.width/cols*cam.zoom,ch=c.height/rows*cam.zoom,ox=-cam.x,oy=-cam.y;
  if(TEXTURES.somatic?.complete)x.drawImage(TEXTURES.somatic,0,0,c.width,c.height);else{x.fillStyle='#071426';x.fillRect(0,0,c.width,c.height)}
  const colors={water:'rgba(29,126,214,.82)',sand:'rgba(238,205,130,.82)',grass:'rgba(55,180,90,.72)',forest:'rgba(24,110,55,.82)',rock:'rgba(141,153,174,.88)',life:'#37d67a',energy:'#ffd166',fire:'#ff5a4e',ice:'#bde0fe',dna:'#ff8bd1',rna:'#c77dff',antimatter:'#00f5d4',blackhole:'#000',disaster:'#ff006e'};
- for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){const cell=state.somatic[j][i];x.fillStyle=colors[cell]||`hsl(${hashSeed(cell)%360} 80% 58%)`;x.fillRect(i*cw,j*ch,cw-1,ch-1);
-  if(cell==='forest'&&(i+j)%3===0){x.fillStyle='#14532d';x.beginPath();x.arc(i*cw+cw/2,j*ch+ch/2,cw*.55,0,7);x.fill()}}
- for(const a of state.agents){x.fillStyle=a.kind==='depredador'?'#ff5a4e':'#fff3b0';x.beginPath();x.arc(a.x*cw,a.y*ch,a.kind==='depredador'?4.4:3.2,0,7);x.fill();x.strokeStyle='rgba(0,0,0,.5)';x.stroke();x.fillStyle='#111';x.fillRect(a.x*cw-1,a.y*ch-1,2,2)}
+ for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){const cell=state.somatic[j][i];x.fillStyle=colors[cell]||`hsl(${hashSeed(cell)%360} 80% 58%)`;x.fillRect(ox+i*cw,oy+j*ch,cw-1,ch-1);
+  if(cell==='forest'&&(i+j)%3===0){x.fillStyle='#14532d';x.beginPath();x.arc(ox+i*cw+cw/2,oy+j*ch+ch/2,cw*.55,0,7);x.fill()}}
+ for(const a of state.agents){x.fillStyle=a.kind==='depredador'?'#ff5a4e':'#fff3b0';x.beginPath();x.arc(ox+a.x*cw,oy+a.y*ch,(a.kind==='depredador'?4.4:3.2)*cam.zoom,0,7);x.fill();x.strokeStyle='rgba(0,0,0,.5)';x.stroke();x.fillStyle='#111';x.fillRect(ox+a.x*cw-1,oy+a.y*ch-1,2,2)}
  x.font='700 13px system-ui';x.fillStyle='rgba(238,246,255,.92)';x.fillText('Bosque',c.width*.72,c.height*.18);x.fillText('Océano',c.width*.12,c.height*.82);x.fillText('Pradera',c.width*.42,c.height*.48);x.fillText('Montaña',c.width*.84,c.height*.72);
  const counts={};state.somatic.flat().forEach(v=>counts[v]=(counts[v]||0)+1);
  $('somaticStats').textContent=`tick ${state.tick} · agentes ${state.agents.length} · bosque ${counts.forest||0} · agua ${counts.water||0} · fuego ${counts.fire||0} · pincel ${state.brush}`}
 function somaticStep(){const rows=state.somatic.length,cols=state.somatic[0].length,next=state.somatic.map(r=>[...r]),r=rng(state.seed+'/step/'+state.tick);
  for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){const n=[];for(const[dj,di]of[[1,0],[-1,0],[0,1],[0,-1]]){const jj=j+dj,ii=i+di;if(jj>=0&&jj<rows&&ii>=0&&ii<cols)n.push(state.somatic[jj][ii])}const cell=state.somatic[j][i];
-  if(cell==='fire'&&n.includes('water'))next[j][i]='rock';else if((cell==='grass'||cell==='forest')&&n.includes('fire')&&r()<.65)next[j][i]='fire';
+  if(cell==='fire'){const k=j+','+i;state.fireAge[k]=(state.fireAge[k]||0)+1;if(n.includes('water')||state.fireAge[k]>5){next[j][i]='rock';delete state.fireAge[k]}}else if((cell==='grass'||cell==='forest')&&n.includes('fire')&&r()<.16)next[j][i]='fire';
   else if(cell==='grass'&&n.filter(v=>v==='forest').length>=2&&r()<.2)next[j][i]='forest';
   else if(cell==='ice'&&n.includes('energy')&&r()<.5)next[j][i]='water';
   else if((cell==='H'&&n.includes('O'))||(cell==='O'&&n.includes('H')))next[j][i]='water';
@@ -97,8 +97,8 @@ function somaticStep(){const rows=state.somatic.length,cols=state.somatic[0].len
   else if((cell==='C'&&n.includes('O'))||(cell==='O'&&n.includes('C')))next[j][i]=r()<.5?'energy':'rock';
   else if(reactive.has(cell)&&n.some(v=>reactive.has(v))&&r()<.18)next[j][i]='energy'}
  state.somatic=next;
- for(const a of state.agents){a.x=Math.max(0,Math.min(cols-1,a.x+(r()-.5)*2));a.y=Math.max(0,Math.min(rows-1,a.y+(r()-.5)*2));const cell=state.somatic[Math.floor(a.y)][Math.floor(a.x)];a.hp+=cell==='forest'||cell==='grass'?1:cell==='fire'||cell==='water'?-4:-.2}
- state.agents=state.agents.filter(a=>a.hp>0);if(state.agents.length<260)for(const a of[...state.agents])if(a.hp>115&&r()<.08){a.hp-=35;state.agents.push({x:a.x+(r()-.5)*4,y:a.y+(r()-.5)*4,hp:65,kind:a.kind})}state.tick++;drawSomatic()}
+ for(const a of state.agents){a.x=Math.max(0,Math.min(cols-1,a.x+(r()-.5)*2));a.y=Math.max(0,Math.min(rows-1,a.y+(r()-.5)*2));const cell=state.somatic[Math.floor(a.y)][Math.floor(a.x)];a.hp+=cell==='forest'||cell==='grass'?1.4:cell==='fire'?-18:cell==='water'?-6:-.6}
+ state.agents=state.agents.filter(a=>a.hp>0);if(state.agents.length<420)for(const a of[...state.agents])if(a.hp>105&&r()<.14){a.hp-=35;state.agents.push({x:a.x+(r()-.5)*4,y:a.y+(r()-.5)*4,hp:65,kind:a.kind})}state.tick++;drawSomatic()}
 function drawAtlas(){$('atlasList').innerHTML=state.markers.slice().sort((a,b)=>b.level-a.level).map(m=>`<article class="marker level-${m.level}"><h3>${m.target} · nivel ${m.level}</h3><p>${m.system}</p><small>Evidencia: ${m.evidence.join(', ')}<br>Incertidumbre: ${m.uncertainty.toFixed(2)}<br>Refutación: semilla nueva + evidencia independiente.</small></article>`).join('')}
 function drawE66(){const c=$('e66Canvas'),x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);const viable=state.candidates.filter(v=>!v.failure);const score=v=>.22*v.v.energy+.22*v.v.matter+.18*v.v.stability+.2*v.v.chemistry+.12*v.v.information+.06*v.v.time-.08*v.v.uncertainty+.1*v.complexity;
  const modes=[['E66 crudo',[...viable].sort((a,b)=>score(b)-score(a))],['Placebo',[...viable].sort(()=>rng(state.seed+'placebo')()-.5)],['Sin E66',[...viable].sort((a,b)=>b.complexity-a.complexity)],['Lesionado',[...viable].sort((a,b)=>(b.complexity+Math.sin(hashSeed(b.id))*.2)-(a.complexity+Math.sin(hashSeed(a.id))*.2))]];
@@ -133,7 +133,7 @@ const periodicBox=document.createElement('div');periodicBox.className='brushes';
 function setBrush(v){state.brush=v;log('Pincel somático: '+v);drawSomatic()}
 document.querySelectorAll('[data-brush]').forEach(b=>b.addEventListener('click',()=>setBrush(b.dataset.brush)));
 document.querySelectorAll('[data-element]').forEach(b=>b.addEventListener('click',()=>setBrush(b.dataset.element)));
-$('somaticCanvas').addEventListener('pointerdown',e=>{const rect=e.target.getBoundingClientRect(),cols=state.somatic[0].length,rows=state.somatic.length,i=Math.floor((e.clientX-rect.left)/rect.width*cols),j=Math.floor((e.clientY-rect.top)/rect.height*rows);
+$('somaticCanvas').addEventListener('pointerdown',e=>{if(state.somaticMode==='move')return;const rect=e.target.getBoundingClientRect(),cols=state.somatic[0].length,rows=state.somatic.length,cam=state.somaticCam||{x:0,y:0,zoom:1},mx=(e.clientX-rect.left)*e.target.width/rect.width,my=(e.clientY-rect.top)*e.target.height/rect.height,i=Math.floor((mx+cam.x)/(e.target.width/cols*cam.zoom)),j=Math.floor((my+cam.y)/(e.target.height/rows*cam.zoom));
  const bs=state.brushSize||3;for(let dj=-bs;dj<=bs;dj++)for(let di=-bs;di<=bs;di++){const jj=j+dj,ii=i+di;if(jj>=0&&jj<rows&&ii>=0&&ii<cols&&Math.hypot(di,dj)<=bs)state.somatic[jj][ii]=state.brush==='erase'?'grass':state.brush==='life'?'forest':state.brush}
  if(state.brush==='life')for(let k=0;k<12;k++)state.agents.push({x:i+(Math.random()-.5)*6,y:j+(Math.random()-.5)*6,hp:80,kind:'herbívoro'});
  drawSomatic();log(`Intervención somática: ${state.brush} en ${i},${j}`)});
@@ -258,5 +258,22 @@ const drawGenesisBeforeImages=drawGenesis;
 drawGenesis=function(){drawGenesisBeforeImages();const c=$('genesisCanvas'),x=c.getContext('2d'),cam=state.camera.genesis;
  for(const o of state.objects.genesis){const[px,py]=w2s(cam,c,o.x,o.y),rad=Math.max(10,o.size*cam.zoom);const img=o.kind.includes('galaxia')?TEXTURES.galaxy:o.kind.includes('planeta')?TEXTURES.terra:null;if(!img?.complete)continue;
   x.save();x.beginPath();x.arc(px,py,rad,0,7);x.clip();x.globalAlpha=.92;x.drawImage(img,px-rad,py-rad,rad*2,rad*2);x.restore();x.strokeStyle='rgba(255,255,255,.65)';x.beginPath();x.arc(px,py,rad,0,7);x.stroke()}};
+
+// --- Somático navegable: cámara, zoom, fuego con límite y agentes que mueren/nacen ---
+state.somaticCam={x:0,y:0,zoom:1};state.somaticMode='paint';state.fireAge={};
+const somaticNav=document.createElement('div');somaticNav.className='brushes';
+somaticNav.innerHTML='<button id="somaticPaint" class="active">Pintar</button><button id="somaticMove">Mover mapa</button><button id="somaticZoomIn">Zoom +</button><button id="somaticZoomOut">Zoom −</button><button id="somaticCenter">Centrar</button><span>Rueda: zoom · modo mover: arrastrar</span>';
+$('somaticCanvas').before(somaticNav);
+function setSomaticMode(m){state.somaticMode=m;$('somaticPaint').classList.toggle('active',m==='paint');$('somaticMove').classList.toggle('active',m==='move')}
+$('somaticPaint').addEventListener('click',()=>setSomaticMode('paint'));
+$('somaticMove').addEventListener('click',()=>setSomaticMode('move'));
+$('somaticZoomIn').addEventListener('click',()=>{state.somaticCam.zoom=Math.min(4,state.somaticCam.zoom*1.25);drawSomatic()});
+$('somaticZoomOut').addEventListener('click',()=>{state.somaticCam.zoom=Math.max(.45,state.somaticCam.zoom*.8);drawSomatic()});
+$('somaticCenter').addEventListener('click',()=>{state.somaticCam={x:0,y:0,zoom:1};drawSomatic()});
+let somaticDrag=null;
+$('somaticCanvas').addEventListener('wheel',e=>{e.preventDefault();state.somaticCam.zoom=Math.max(.45,Math.min(4,state.somaticCam.zoom*(e.deltaY<0?1.14:.88)));drawSomatic()},{passive:false});
+$('somaticCanvas').addEventListener('pointerdown',e=>{if(state.somaticMode==='move')somaticDrag={x:e.clientX,y:e.clientY,camX:state.somaticCam.x,camY:state.somaticCam.y}});
+$('somaticCanvas').addEventListener('pointermove',e=>{if(!somaticDrag)return;state.somaticCam.x=somaticDrag.camX-(e.clientX-somaticDrag.x);state.somaticCam.y=somaticDrag.camY-(e.clientY-somaticDrag.y);drawSomatic()});
+window.addEventListener('pointerup',()=>somaticDrag=null);
 
 generate();
