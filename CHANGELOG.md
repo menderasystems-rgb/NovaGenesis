@@ -2,6 +2,13 @@
 
 Todos los cambios importantes de diseño y código se registrarán aquí.
 
+## [0.5.0] - 2026-12-15
+
+### Añadido
+
+- Auditoría de huecos antes de escalar con prioridades P0/P1/P2, piezas a medias y orden recomendado: consistencia, contratos, casos de juguete, Gen2Z-0, calibración/ablación y puerta de escala.
+- Actualización de README y arquitectura para reflejar decisiones ya cerradas.
+
 ## [0.4.0] - 2026-12-15
 
 ### Añadido

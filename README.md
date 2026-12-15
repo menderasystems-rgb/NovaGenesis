@@ -151,15 +151,16 @@ La regla general es **novedad con criterio mínimo**: conservar lo nuevo solo si
 - [Auditoría de simuladores para NovaTerra](docs/12-auditoria-simuladores-novaterra.md)
 - [Especificaciones antes del prototipo](docs/13-especificaciones-antes-del-prototipo.md)
 - [Criterios de fertilidad, vida y pruebas](docs/14-criterios-fertilidad-vida-y-pruebas.md)
+- [Auditoría de huecos antes de escalar](docs/15-auditoria-huecos-antes-de-escalar.md)
 - [Glosario](docs/glosario.md)
 
 ## Estado y siguiente paso
 
-La base conceptual está definida, pero faltan decisiones duras: metagramática mínima, representación de sustratos, criterios de fertilidad, semántica del tiempo, costes computacionales, verificación y primer prototipo falsable.
+La base conceptual y las especificaciones previas al prototipo están cerradas en los documentos 10–15. Quedan huecos P0 de contratos/esquemas, huecos P1 que se cierran probando Gen2Z-0 y huecos P2 que bloquean escalar o lanzar un primario.
 
-El siguiente paso no es construir “el universo entero”. Es un prototipo mínimo que demuestre el bucle completo:
+El siguiente paso no es construir “el universo entero” ni escalar. Es cerrar contratos P0 y construir **Gen2Z-0 «Semilla»**, un corte vertical falsable:
 
-**generar candidatos → filtrar por fertilidad → archivar nichos → evolucionar E66 → experimentar en una rama → registrar un hallazgo o un fracaso útil.**
+**metagramática → sustratos → fertilidad → NovaTerra juguete → Atlas → extracción → Laboratorio Somático → E66/placebo.**
 
 ## Licencia
 

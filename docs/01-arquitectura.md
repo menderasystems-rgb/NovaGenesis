@@ -102,12 +102,12 @@ Interfaz para navegar representaciones, genealogías, ramas, experimentos y hall
 - Coste computacional y energético.
 - Nivel de evidencia de cada hallazgo.
 
-## Decisiones abiertas
+## Decisiones cerradas y huecos restantes
 
-- Representación formal de sustratos.
-- Lenguaje de reglas y verificación matemática.
-- Criterios cuantitativos de fertilidad.
-- Semántica exacta de tiempo interno y externo.
-- Persistencia y tolerancia a fallos de un primario.
-- Reparto de cómputo entre búsqueda, mundos vivos y laboratorio.
-- Interfaz de observación sin contaminación.
+Cerradas en documentos 10–14: metagramática inicial, representación programa-grafo de sustratos, criterios de fertilidad/vida, semántica temporal, diseño técnico de Gen2Z, auditoría NovaTerra y especificaciones de Gen2Z-0.
+
+Huecos restantes clasificados en `docs/15-auditoria-huecos-antes-de-escalar.md`:
+
+- P0 antes del prototipo: esquemas formales, IDs/versionado, event log, taxonomía de fallos, casos de juguete, contrato de adaptadores, presupuesto, sandbox y puertas éticas/científicas.
+- P1 durante Gen2Z-0: motor espacial, Atlas, umbrales, gramática ganadora, E66/placebo, antiestancamiento y acoplamiento NovaTerra.
+- P2 antes de escalar o lanzar primario: continuidad operativa, base científica integrada, verificación, cómputo distribuido, almacenamiento, coste/energía, licencias finales, ética de mentes y recuperación ante desastre.
