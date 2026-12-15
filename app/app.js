@@ -35,7 +35,7 @@ function drawGenesis(){const c=$('genesisCanvas'),x=c.getContext('2d'),cam=state
   let col;if(h>.68)col=`hsla(145,72%,${25+m*25}%,.82)`;else if(h<.34)col=`hsla(275,70%,${18+m*20}%,.82)`;else if(m>.62)col=`hsla(45,85%,${26+m*18}%,.82)`;else col=`hsla(215,75%,${17+m*24}%,.82)`;
   x.fillStyle=col;x.beginPath();x.moveTo(px,py+hh-lift);x.lineTo(px+w/2,py-lift);x.lineTo(px+w,py+hh-lift);x.lineTo(px+w/2,py+hh+12*cam.zoom-lift);x.closePath();x.fill();
   x.fillStyle='rgba(0,0,0,.24)';x.beginPath();x.moveTo(px,py+hh-lift);x.lineTo(px+w/2,py+hh+12*cam.zoom-lift);x.lineTo(px+w/2,py+hh+34*cam.zoom);x.lineTo(px,py+hh+22*cam.zoom);x.closePath();x.fill();
-  x.strokeStyle='rgba(255,255,255,.06)';x.stroke()}
+  x.strokeStyle='rgba(255,255,255,.06)';x.stroke();x.fillStyle='rgba(255,255,255,.05)';x.beginPath();x.ellipse(px+w/2,py+hh*.55-lift,w*.34,hh*.28,0,0,7);x.fill()}
  // Etiquetas de región tipo seedmap
  x.font='700 13px system-ui';x.textAlign='center';
  for(let gy=Math.floor(wy0/620)*620;gy<wy1+620;gy+=620)for(let gx=Math.floor(wx0/620)*620;gx<wx1+620;gx+=620){const h=fbm(state.seed+'/height',gx/560,gy/560),m=fbm(state.seed+'/matter',gx/330+9,gy/330-4),[lx,ly]=w2s(cam,c,gx+310,gy+310);const label=h>.68?'Campo fértil':h<.34?'Vacío lila':m>.62?'Química dorada':'Materia azul';x.fillStyle='rgba(3,7,18,.55)';const tw=x.measureText(label).width+16;x.fillRect(lx-tw/2,ly-14,tw,22);x.fillStyle='#eef6ff';x.fillText(label,lx,ly+2)}
@@ -45,6 +45,7 @@ function drawGenesis(){const c=$('genesisCanvas'),x=c.getContext('2d'),cam=state
   if(o.kind.includes('galaxia')&&TEXTURES.galaxy?.complete){x.save();x.globalCompositeOperation='screen';x.globalAlpha=.9;x.drawImage(TEXTURES.galaxy,px-rad*1.7,py-rad*1.7,rad*3.4,rad*3.4);x.restore()}
   const g=x.createRadialGradient(px,py,0,px,py,rad*2.4);g.addColorStop(0,o.color);g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.beginPath();x.arc(px,py,rad*2.4,0,7);x.fill();x.fillStyle=o.color;x.beginPath();x.arc(px,py,Math.max(2,rad*.4),0,7);x.fill();
   x.strokeStyle=state.selected===o.id?'#fff':'rgba(255,255,255,.55)';x.lineWidth=state.selected===o.id?3:1;x.beginPath();x.arc(px,py,rad,0,7);x.stroke();
+  x.fillStyle='#eef6ff';x.font='700 14px system-ui';x.textAlign='center';const icon=o.kind.includes('cúmulo')?'✦':o.kind==='galaxia'?'◉':o.kind==='agujero negro'?'●':o.kind==='antimateria'?'✧':o.kind==='sistema solar'?'☀':o.level>=4?'◍':o.level===3?'◆':'●';x.fillText(icon,px,py+5);x.textAlign='left';
   if(cam.zoom>.62||o.kind.includes('cúmulo')){x.fillStyle='#eef6ff';x.font='700 12px system-ui';x.fillText(o.kind,px+rad+4,py+4)}}
  x.fillStyle='rgba(3,7,18,.88)';x.fillRect(16,16,930,76);x.fillStyle='#eef6ff';x.font='700 22px system-ui';x.fillText(`NovaGenesis infinito · LOD ${lodName(cam.zoom)} · zoom ${cam.zoom.toFixed(2)}`,28,45);
  x.font='15px system-ui';x.fillStyle='#a9bdd3';x.fillText('Verde=campo fértil · lila=vacío/antimateria · azul=materia · dorado=química · lejos solo lo grande',28,71);
@@ -82,7 +83,8 @@ function drawSomatic(){const c=$('somaticCanvas'),x=c.getContext('2d'),rows=stat
  const colors={water:'rgba(29,126,214,.82)',sand:'rgba(238,205,130,.82)',grass:'rgba(55,180,90,.72)',forest:'rgba(24,110,55,.82)',rock:'rgba(141,153,174,.88)',life:'#37d67a',energy:'#ffd166',fire:'#ff5a4e',ice:'#bde0fe',dna:'#ff8bd1',rna:'#c77dff',antimatter:'#00f5d4',blackhole:'#000',disaster:'#ff006e'};
  for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){const cell=state.somatic[j][i];x.fillStyle=colors[cell]||`hsl(${hashSeed(cell)%360} 80% 58%)`;x.fillRect(i*cw,j*ch,cw-1,ch-1);
   if(cell==='forest'&&(i+j)%3===0){x.fillStyle='#14532d';x.beginPath();x.arc(i*cw+cw/2,j*ch+ch/2,cw*.55,0,7);x.fill()}}
- for(const a of state.agents){x.fillStyle=a.kind==='depredador'?'#ff5a4e':'#fff3b0';x.beginPath();x.arc(a.x*cw,a.y*ch,3.2,0,7);x.fill();x.strokeStyle='rgba(0,0,0,.5)';x.stroke()}
+ for(const a of state.agents){x.fillStyle=a.kind==='depredador'?'#ff5a4e':'#fff3b0';x.beginPath();x.arc(a.x*cw,a.y*ch,a.kind==='depredador'?4.4:3.2,0,7);x.fill();x.strokeStyle='rgba(0,0,0,.5)';x.stroke();x.fillStyle='#111';x.fillRect(a.x*cw-1,a.y*ch-1,2,2)}
+ x.font='700 13px system-ui';x.fillStyle='rgba(238,246,255,.92)';x.fillText('Bosque',c.width*.72,c.height*.18);x.fillText('Océano',c.width*.12,c.height*.82);x.fillText('Pradera',c.width*.42,c.height*.48);x.fillText('Montaña',c.width*.84,c.height*.72);
  const counts={};state.somatic.flat().forEach(v=>counts[v]=(counts[v]||0)+1);
  $('somaticStats').textContent=`tick ${state.tick} · agentes ${state.agents.length} · bosque ${counts.forest||0} · agua ${counts.water||0} · fuego ${counts.fire||0} · pincel ${state.brush}`}
 function somaticStep(){const rows=state.somatic.length,cols=state.somatic[0].length,next=state.somatic.map(r=>[...r]),r=rng(state.seed+'/step/'+state.tick);
