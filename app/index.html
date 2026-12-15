@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gen2Z — NovaGenesis · NovaTerra · Laboratorio Somático</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <h1>Gen2Z</h1>
+      <p>NovaGenesis · NovaTerra · Laboratorio Somático · Atlas vivo · E66</p>
+    </div>
+    <div class="controls">
+      <label>Semilla <input id="seed" value="gen2z-demo"></label>
+      <label>Candidatos <input id="candidates" type="range" min="100" max="2000" step="100" value="700"><span id="candidatesOut">700</span></label>
+      <label>Antiestancamiento <input id="anti" type="range" min="0" max="100" value="65"><span id="antiOut">65%</span></label>
+      <button id="generate">Generar universo</button>
+      <button id="extract">Extraer mejor planeta</button>
+    </div>
+  </header>
+
+  <nav class="tabs" aria-label="Apartados Gen2Z">
+    <button data-tab="novagenesis" class="active">NovaGenesis</button>
+    <button data-tab="novaterra">NovaTerra</button>
+    <button data-tab="somatico">Laboratorio Somático</button>
+    <button data-tab="atlas">Atlas vivo</button>
+    <button data-tab="e66">E66 y ciencia</button>
+  </nav>
+
+  <main>
+    <section id="tab-novagenesis" class="panel active">
+      <div class="panel-head">
+        <h2>NovaGenesis — seedmap semi-3D con relieve</h2>
+        <p>Universos candidatos, campos con signo, fertilidad, vida posible y marcadores. No es un primario: es exploración derivada y medible.</p>
+      </div>
+      <canvas id="genesisCanvas" width="1180" height="620"></canvas>
+      <div id="genesisStats" class="stats"></div>
+    </section>
+
+    <section id="tab-novaterra" class="panel">
+      <div class="panel-head">
+        <h2>NovaTerra — sistema solar procedural</h2>
+        <p>Estrella, órbitas, planetas, relieve planetario, clima, química y fertilidad. Preparado para adaptadores REBOUND/Basilisk/Orekit/climlab/Mesa.</p>
+      </div>
+      <canvas id="terraCanvas" width="1180" height="620"></canvas>
+      <div id="terraStats" class="stats"></div>
+    </section>
+
+    <section id="tab-somatico" class="panel">
+      <div class="panel-head">
+        <h2>Laboratorio Somático — sandbox científico estilo WorldBox</h2>
+        <p>Pinta elementos, vida, energía o catástrofes sobre una rama derivada. Todo queda registrado como intervención y contaminación.</p>
+      </div>
+      <div class="brushes" id="brushes"></div>
+      <canvas id="somaticCanvas" width="1180" height="620"></canvas>
+      <div class="row">
+        <button id="somaticStep">Avanzar simulación</button>
+        <button id="somaticRun">Auto</button>
+        <button id="somaticReset">Reiniciar rama</button>
+        <span id="somaticStats"></span>
+      </div>
+    </section>
+
+    <section id="tab-atlas" class="panel">
+      <div class="panel-head">
+        <h2>Atlas vivo</h2>
+        <p>Marcadores por nivel 0–9 con evidencia, incertidumbre y refutación. Fértil no significa vida; química no significa replicador.</p>
+      </div>
+      <div id="atlasList" class="atlas-list"></div>
+    </section>
+
+    <section id="tab-e66" class="panel">
+      <div class="panel-head">
+        <h2>E66, antiestancamiento y base científica</h2>
+        <p>E66 crudo contra placebo, sin E66 y lesionado. Ciencia estructurada con procedencia, predicciones y coste por hallazgo.</p>
+      </div>
+      <canvas id="e66Canvas" width="1180" height="420"></canvas>
+      <div id="scienceStats" class="stats"></div>
+    </section>
+  </main>
+
+  <footer>
+    <strong>Puerta vigente:</strong> GO condicionado a Gen2Z-1. NO-GO a primario continuo, motores pesados como dependencia y afirmaciones públicas.
+    <span id="log"></span>
+  </footer>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -2,6 +2,14 @@
 
 Todos los cambios importantes de diseño y código se registrarán aquí.
 
+## [1.1.0] - 2026-12-15
+
+### Añadido
+
+- Plan Gen2Z-1 aprobado y subido a Git.
+- Programa visual completo Gen2Z en `app/`: NovaGenesis seedmap semi-3D con relieve, NovaTerra procedural, Laboratorio Somático estilo WorldBox, Atlas vivo y E66/ciencia.
+- Piezas por lenguaje: Python núcleo, JavaScript visual, Rust `gen2z-core`, Julia `Gen2ZModels` y adaptador REBOUND externo documentado.
+
 ## [1.0.0] - 2026-12-15
 
 ### Añadido

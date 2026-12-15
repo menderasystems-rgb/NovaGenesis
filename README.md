@@ -157,7 +157,17 @@ La regla general es **novedad con criterio mínimo**: conservar lo nuevo solo si
 - [Gen2Z-0 «Semilla»](docs/18-gen2z0-semilla.md)
 - [Fase 5: calibración y ablación](docs/19-fase5-calibracion-ablacion.md)
 - [Fase 6: puerta de escala](docs/20-fase6-puerta-de-escala.md)
+- [Plan Gen2Z-1 aprobado](docs/21-plan-gen2z1.md)
+- [Programa visual completo Gen2Z](docs/22-programa-visual-gen2z.md)
 - [Glosario](docs/glosario.md)
+
+## App visual
+
+```bash
+python3 -m http.server 8765 --directory app
+```
+
+Abre `http://localhost:8765` para NovaGenesis seedmap semi-3D, NovaTerra, Laboratorio Somático estilo WorldBox, Atlas vivo y E66/ciencia.
 
 ## Estado y siguiente paso
 
