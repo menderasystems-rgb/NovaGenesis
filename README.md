@@ -156,6 +156,7 @@ La regla general es **novedad con criterio mínimo**: conservar lo nuevo solo si
 - [Casos de juguete y calibración](docs/17-casos-juguete-calibracion.md)
 - [Gen2Z-0 «Semilla»](docs/18-gen2z0-semilla.md)
 - [Fase 5: calibración y ablación](docs/19-fase5-calibracion-ablacion.md)
+- [Fase 6: puerta de escala](docs/20-fase6-puerta-de-escala.md)
 - [Glosario](docs/glosario.md)
 
 ## Estado y siguiente paso

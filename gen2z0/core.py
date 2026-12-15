@@ -48,9 +48,9 @@ def fertility_vector(rng: random.Random, grammar: str) -> dict[str, float]:
 def classify_level(vec: dict[str, float], evidence: list[str] | None = None) -> int:
     evidence = evidence or []
     ev = set(evidence)
-    if {"replication", "variation", "selection"}.issubset(ev):
+    if {"replication", "variation", "selection"}.issubset(ev) and vec["information"] >= 0.45:
         return 5
-    if {"compartments", "catalysis"}.issubset(ev) and vec["chemistry"] >= 0.55:
+    if {"compartments", "catalysis"}.issubset(ev) and vec["chemistry"] >= 0.55 and vec["information"] >= 0.25:
         return 4
     if vec["chemistry"] >= 0.75 and vec["energy"] >= 0.45 and vec["matter"] >= 0.45:
         return 3
@@ -60,6 +60,7 @@ def classify_level(vec: dict[str, float], evidence: list[str] | None = None) -> 
         and vec["stability"] >= 0.45
         and vec["time"] >= 0.35
         and vec["chemistry"] >= 0.3
+        and vec["information"] >= 0.12
     )
     return 2 if fertile else 1
 
@@ -308,7 +309,7 @@ def _rank_candidates(master_seed: str, viable: list[dict[str, Any]], mode: str) 
     if mode == "e66_lesioned":
         return sorted(
             viable,
-            key=lambda c: c["level"] + c["complexity"] + rng.uniform(-0.45, 0.45),
+            key=lambda c: c["complexity"] + rng.uniform(-0.45, 0.45),
             reverse=True,
         )
     if mode.startswith("anti_"):
@@ -334,15 +335,15 @@ def _rank_candidates(master_seed: str, viable: list[dict[str, Any]], mode: str) 
             if len(ranked) >= 80:
                 break
         return ranked + pool
-    # Default E66: exploit fertility/information, penalize uncertainty.
-    return sorted(
-        viable,
-        key=lambda c: (
-            c["level"],
-            c["complexity"] + 0.15 * c["fertility_vector"]["information"] - 0.05 * c["fertility_vector"]["uncertainty"],
-        ),
-        reverse=True,
-    )
+    # Default E66: predict from raw vector, not from already-classified level.
+    def e66_score(c: dict[str, Any]) -> float:
+        v = c["fertility_vector"]
+        return (
+            0.22 * v["energy"] + 0.22 * v["matter"] + 0.18 * v["stability"]
+            + 0.2 * v["chemistry"] + 0.12 * v["information"] + 0.06 * v["time"]
+            - 0.08 * v["uncertainty"] + 0.1 * c["complexity"]
+        )
+    return sorted(viable, key=e66_score, reverse=True)
 
 def run_calibration(seed_prefix: str = "calibration", seeds: int = 20, candidates: int = 300) -> dict[str, Any]:
     modes = ["e66", "placebo", "none", "e66_lesioned", "anti_off", "anti_low", "anti_high", "anti_intermittent", "anti_evolutive"]

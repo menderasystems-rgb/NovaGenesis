@@ -2,6 +2,13 @@
 
 Todos los cambios importantes de diseño y código se registrarán aquí.
 
+## [1.0.0] - 2026-12-15
+
+### Añadido
+
+- Fase 6 puerta de escala: corrección de información en clasificador, E66 crudo sin atajo de nivel, nueva calibración y decisión GO condicionado a Gen2Z-1 / NO-GO a primario, motores pesados y afirmaciones públicas.
+- Cierre documentado de las seis fases iniciales.
+
 ## [0.9.0] - 2026-12-15
 
 ### Añadido
