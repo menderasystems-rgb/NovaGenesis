@@ -285,3 +285,113 @@ def run_campaign(master_seed: str = "gen2z0-demo", candidates: int = 500) -> dic
 
 def write_report(report: dict[str, Any], path: str | Path) -> None:
     Path(path).write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+def _selection_metrics(selected: list[dict[str, Any]]) -> dict[str, Any]:
+    niches = {(c["grammar"], c["level"]) for c in selected}
+    fertile = sum(1 for c in selected if c["level"] >= 2)
+    return {
+        "selected": len(selected),
+        "niches": len(niches),
+        "mean_complexity": round(sum(c["complexity"] for c in selected) / max(1, len(selected)), 6),
+        "fertile_or_better": fertile,
+        "cost_per_fertile": round(len(selected) / fertile, 6) if fertile else None,
+    }
+
+def _rank_candidates(master_seed: str, viable: list[dict[str, Any]], mode: str) -> list[dict[str, Any]]:
+    rng = rng_for(master_seed, "selection", mode)
+    if mode == "placebo":
+        ranked = viable[:]
+        rng.shuffle(ranked)
+        return ranked
+    if mode == "none":
+        return sorted(viable, key=lambda c: c["complexity"], reverse=True)
+    if mode == "e66_lesioned":
+        return sorted(
+            viable,
+            key=lambda c: c["level"] + c["complexity"] + rng.uniform(-0.45, 0.45),
+            reverse=True,
+        )
+    if mode.startswith("anti_"):
+        dose = {"anti_off": 0.0, "anti_low": 0.08, "anti_high": 0.3, "anti_intermittent": 0.18, "anti_evolutive": 0.22}[mode]
+        seen: dict[tuple[str, int], int] = {}
+        ranked = []
+        pool = sorted(viable, key=lambda c: (c["level"], c["complexity"]), reverse=True)
+        while pool:
+            def score(c: dict[str, Any]) -> float:
+                niche = (c["grammar"], c["level"])
+                novelty = 1.0 / (1.0 + seen.get(niche, 0))
+                pulse = dose
+                if mode == "anti_intermittent" and len(ranked) % 5 != 0:
+                    pulse = 0.0
+                if mode == "anti_evolutive":
+                    pulse = dose * (0.5 + novelty)
+                return c["level"] + c["complexity"] + pulse * novelty
+            best = max(pool, key=score)
+            ranked.append(best)
+            pool.remove(best)
+            niche = (best["grammar"], best["level"])
+            seen[niche] = seen.get(niche, 0) + 1
+            if len(ranked) >= 80:
+                break
+        return ranked + pool
+    # Default E66: exploit fertility/information, penalize uncertainty.
+    return sorted(
+        viable,
+        key=lambda c: (
+            c["level"],
+            c["complexity"] + 0.15 * c["fertility_vector"]["information"] - 0.05 * c["fertility_vector"]["uncertainty"],
+        ),
+        reverse=True,
+    )
+
+def run_calibration(seed_prefix: str = "calibration", seeds: int = 20, candidates: int = 300) -> dict[str, Any]:
+    modes = ["e66", "placebo", "none", "e66_lesioned", "anti_off", "anti_low", "anti_high", "anti_intermittent", "anti_evolutive"]
+    totals: dict[str, dict[str, float]] = {m: {"niches": 0.0, "mean_complexity": 0.0, "fertile_or_better": 0.0, "cost_per_fertile": 0.0} for m in modes}
+    grammar_totals: dict[str, dict[str, float]] = {}
+    primitive_keys = ["energy", "matter", "stability", "chemistry", "information", "time"]
+    primitive_impact: dict[str, dict[str, float]] = {k: {"level_drops": 0.0, "fertile_lost": 0.0} for k in primitive_keys}
+    viable_total = 0
+    fertile_total = 0
+
+    for s in range(seeds):
+        master_seed = f"{seed_prefix}-{s:03d}"
+        log = EventLog()
+        substrates = generate_substrates(master_seed, candidates, log)
+        viable = [c for c in substrates if not c["failure"]]
+        viable_total += len(viable)
+        fertile_total += sum(1 for c in viable if c["level"] >= 2)
+        for mode in modes:
+            metrics = _selection_metrics(_rank_candidates(master_seed, viable, mode)[:60])
+            for key in totals[mode]:
+                totals[mode][key] += metrics[key] or 0.0
+        for grammar in GRAMMARS:
+            subset = [c for c in viable if c["grammar"] != grammar]
+            entry = grammar_totals.setdefault(grammar, {"viable_without": 0.0, "fertile_without": 0.0, "niches_without": 0.0})
+            entry["viable_without"] += len(subset)
+            entry["fertile_without"] += sum(1 for c in subset if c["level"] >= 2)
+            entry["niches_without"] += len({(c["grammar"], c["level"]) for c in subset})
+        for key in primitive_keys:
+            for cand in viable:
+                vec = dict(cand["fertility_vector"])
+                vec[key] = 0.0
+                new_level = classify_level(vec)
+                if new_level < cand["level"]:
+                    primitive_impact[key]["level_drops"] += 1
+                if cand["level"] >= 2 and new_level < 2:
+                    primitive_impact[key]["fertile_lost"] += 1
+
+    def averages(data: dict[str, dict[str, float]]) -> dict[str, dict[str, float]]:
+        return {name: {k: round(v / seeds, 6) for k, v in vals.items()} for name, vals in data.items()}
+
+    return {
+        "schema_version": "0.1.0",
+        "phase": "Fase 5 calibración y ablación",
+        "seed_prefix": seed_prefix,
+        "seeds": seeds,
+        "candidates_per_seed": candidates,
+        "mean_viable": round(viable_total / seeds, 6),
+        "mean_fertile_or_better": round(fertile_total / seeds, 6),
+        "selection_modes": averages(totals),
+        "grammar_ablation": averages(grammar_totals),
+        "primitive_ablation": averages(primitive_impact),
+    }

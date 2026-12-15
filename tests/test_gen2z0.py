@@ -36,3 +36,15 @@ class Gen2Z0Tests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+from gen2z0.core import run_calibration
+
+class CalibrationTests(unittest.TestCase):
+    def test_calibration_structure_and_determinism(self):
+        a = run_calibration("test-cal", seeds=3, candidates=120)
+        b = run_calibration("test-cal", seeds=3, candidates=120)
+        self.assertEqual(a, b)
+        self.assertIn("e66", a["selection_modes"])
+        self.assertIn("anti_evolutive", a["selection_modes"])
+        self.assertIn("hybrid_mutated", a["grammar_ablation"])
+        self.assertIn("chemistry", a["primitive_ablation"])

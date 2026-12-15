@@ -2,6 +2,12 @@
 
 Todos los cambios importantes de diseño y código se registrarán aquí.
 
+## [0.9.0] - 2026-12-15
+
+### Añadido
+
+- Fase 5 de calibración y ablación: comando `calibrate`, comparación E66/placebo/sin E66/lesionado, antiestancamiento por dosis, ablación de gramáticas y primitivas, coste por fértil y documento de resultados.
+
 ## [0.8.0] - 2026-12-15
 
 ### Añadido
