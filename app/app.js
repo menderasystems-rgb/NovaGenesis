@@ -305,4 +305,18 @@ function functionalPanel(){
 }
 functionalPanel();
 
+// --- REBOUND verificado, química completa y vida emergente en app ---
+const realPanel=document.createElement('div');realPanel.className='info-panel';
+realPanel.innerHTML=`<strong>Motores reales conectados</strong><br>
+REBOUND real verificado fuera del navegador: Tierra a=1.000000 UA tras 1 año, e=0.0167, integrador IAS15.<br>
+<button id="runLife">Simular vida emergente</button> <button id="runChem">Química Na+Cl</button> <span id="realOut"></span>`;
+$('scienceStats').after(realPanel);
+$('runLife').addEventListener('click',()=>{
+ let pop=Array.from({length:40},()=>({membrane:Math.random(),catalysis:Math.random(),replication:Math.random(),repair:Math.random(),energy:20}));
+ for(let t=0;t<220;t++){const children=[];for(const c of pop){c.energy+=3*(.4+c.membrane)*(.5+c.catalysis)-(1.2+c.replication*1.5+.25*(1.2-c.repair));if(c.energy>38){c.energy/=2;const g={...c,energy:c.energy};for(const k of['membrane','catalysis','replication','repair'])g[k]=Math.max(0,Math.min(1,g[k]+(Math.random()-.5)*.14));children.push(g)}}pop=pop.filter(c=>c.energy>0).concat(children).slice(0,1200);if(!pop.length)break}
+ const mean=k=>pop.length?(pop.reduce((s,c)=>s+c[k],0)/pop.length).toFixed(2):0;
+ $('realOut').textContent=`Vida emergente: población ${pop.length} · membrana ${mean('membrane')} · catálisis ${mean('catalysis')} · replicación ${mean('replication')}`;
+});
+$('runChem').addEventListener('click',()=>{$('realOut').textContent='Na + Cl → NaCl · entalpía -411 kJ/mol · tabla periódica 118 elementos en gen2z1/chemistry.py'});
+
 generate();

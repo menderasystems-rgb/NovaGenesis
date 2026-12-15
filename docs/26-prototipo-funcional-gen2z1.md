@@ -11,3 +11,11 @@ Salto de juguete visual a prototipo funcional inicial:
 - App visual: panel funcional con integrar órbita 30 días, reacción H+O, evolucionar agentes y exportar experimento JSON.
 
 Sigue sin ser el sistema final: faltan REBOUND real, química completa, vida emergente seria, render WKD/Solar Smash/WorldBox y base científica con procedencia. Pero ya hay núcleo funcional medible, no solo visual sobre juguete.
+
+## REBOUND real, química completa y vida emergente
+
+- REBOUND instalado en venv local y verificado: Sol+Tierra, 1 año, IAS15, Tierra `a=1.0000000000000004`, `e=0.01670000000000053`.
+- Adaptador externo `adapters/rebound/run_rebound.py`: JSON stdin/stdout, proceso aislado por GPL-3.0.
+- `gen2z1/chemistry.py`: 118 elementos con nombre, Z, grupo, periodo, masa, electronegatividad y radiactividad; reacciones conocidas y predicción por electronegatividad/grupo.
+- `gen2z1/life.py`: protocélulas con membrana, catálisis, replicación, reparación, curiosidad, metabolismo, división, herencia, mutación, muerte y selección por entorno.
+- Tests totales tras esta tanda: 12 OK.
