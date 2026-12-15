@@ -2,6 +2,13 @@
 
 Todos los cambios importantes de diseño y código se registrarán aquí.
 
+## [1.2.0] - 2026-12-15
+
+### Corregido
+
+- Arquitectura aclarada: NovaGenesis universo global y NovaTerra detalle comparten base procedural/seedmap, Atlas vivo y E66; Laboratorio Somático es WorldBox esteroidado para ciencia general con tabla periódica, ADN/ARN, elementos, desastres y objetos cargados.
+- Arranque sin 404 documentado para Windows y comprobación de puerto.
+
 ## [1.1.0] - 2026-12-15
 
 ### Añadido

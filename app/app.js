@@ -66,7 +66,7 @@ function drawGenesis(){
     x.beginPath(); x.arc(px,py,cand.level>=3?4:2.6,0,7); x.fill();
     if(cand.level>=3){x.strokeStyle='rgba(255,255,255,.65)';x.beginPath();x.arc(px,py,9,0,7);x.stroke();}
   }
-  x.fillStyle='#eef6ff'; x.font='700 24px system-ui'; x.fillText('Seedmap NovaGenesis · relieve semi-3D · verde=fértil · dorado=química · rosa=prebiótico+',24,38);
+  x.fillStyle='#eef6ff'; x.font='700 24px system-ui'; x.fillText('NovaGenesis universo · galaxias · cúmulos · agujeros negros · antimateria · seedmap semi-3D',24,38);
   const viable=state.candidates.filter(c=>!c.failure).length, fertile=state.candidates.filter(c=>c.level>=2).length;
   stats($('genesisStats'),[[state.candidates.length,'candidatos'],[viable,'viables'],[fertile,'fértiles o mejor'],[state.candidates.filter(c=>c.failure==='collapse').length,'colapsos'],[state.candidates.filter(c=>c.failure==='sterile').length,'estériles'],[state.candidates.filter(c=>c.failure==='trivial').length,'triviales']]);
 }
@@ -87,10 +87,10 @@ function drawTerra(){
     for(let k=0;k<24;k++){const h=8+Math.abs(Math.sin(k*.7+i))*30*b.v.stability; x.fillStyle=b.level>=2?'#48e5c2':'#4d7cff'; x.fillRect(bx+8+k*9,by+44-h,6,h);}
     x.fillStyle='#eef6ff'; x.fillText(`relieve ${b.id}`,bx+8,by+16);
   });
-  x.fillStyle='#eef6ff'; x.font='700 24px system-ui'; x.fillText(`NovaTerra ${sys.id} · sustrato ${sys.substrate}`,24,38);
+  x.fillStyle='#eef6ff'; x.font='700 24px system-ui'; x.fillText(`NovaTerra detalle ${sys.id} · estrella · planetas · agujeros negros/blancos · sustrato ${sys.substrate}`,24,38);
   stats($('terraStats'),[[state.systems.length,'sistemas solares'],[state.markers.length,'planetas marcados'],[state.markers.filter(m=>m.level>=2).length,'fértiles o mejor'],[state.markers.filter(m=>m.level>=4).length,'prebióticos+'],['REBOUND','adaptador objetivo'],['contrato','unidades/semilla/coste']]);
 }
-const brushes=[['life','Vida'],['water','Agua'],['energy','Energía'],['rock','Roca'],['fire','Fuego'],['ice','Hielo'],['erase','Borrar']];
+const brushes=[['life','Vida'],['water','Agua'],['energy','Energía'],['rock','Roca'],['fire','Fuego'],['ice','Hielo'],['H','H'],['He','He'],['C','C'],['N','N'],['O','O'],['Fe','Fe'],['Au','Au'],['dna','ADN'],['rna','ARN'],['antimatter','Antimateria'],['blackhole','Agujero negro'],['disaster','Desastre'],['erase','Borrar']];
 function resetSomatic(render=true){
   const cols=96, rows=52, r=rng(state.seed+'/somatic');
   state.somatic=Array.from({length:rows},(_,j)=>Array.from({length:cols},(_,i)=>{
@@ -101,7 +101,7 @@ function resetSomatic(render=true){
 }
 function drawSomatic(){
   const c=$('somaticCanvas'), x=c.getContext('2d'), rows=state.somatic.length, cols=state.somatic[0].length, cw=c.width/cols, ch=c.height/rows;
-  const colors={empty:'#12243a',water:'#1d7ed6',life:'#37d67a',energy:'#ffd166',rock:'#8d99ae',fire:'#ff5a4e',ice:'#bde0fe'};
+  const colors={empty:'#12243a',water:'#1d7ed6',life:'#37d67a',energy:'#ffd166',rock:'#8d99ae',fire:'#ff5a4e',ice:'#bde0fe',H:'#ffffff',He:'#ffe5ec',C:'#343a40',N:'#4d7cff',O:'#ff5a4e',Fe:'#b08968',Au:'#ffd700',dna:'#ff8bd1',rna:'#c77dff',antimatter:'#00f5d4',blackhole:'#000000',disaster:'#ff006e'};
   x.clearRect(0,0,c.width,c.height);
   for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){const cell=state.somatic[j][i]; x.fillStyle=colors[cell]; const lift=cell==='rock'?5:cell==='life'?3:0; x.fillRect(i*cw,j*ch-lift,cw-1,ch-1+lift);}
   const counts={}; state.somatic.flat().forEach(v=>counts[v]=(counts[v]||0)+1);

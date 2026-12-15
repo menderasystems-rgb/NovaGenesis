@@ -159,15 +159,18 @@ La regla general es **novedad con criterio mínimo**: conservar lo nuevo solo si
 - [Fase 6: puerta de escala](docs/20-fase6-puerta-de-escala.md)
 - [Plan Gen2Z-1 aprobado](docs/21-plan-gen2z1.md)
 - [Programa visual completo Gen2Z](docs/22-programa-visual-gen2z.md)
+- [Arquitectura corregida y arranque sin 404](docs/23-arquitectura-corregida-y-arranque.md)
 - [Glosario](docs/glosario.md)
 
 ## App visual
+
+Desde la raíz del repo clonado, no desde una carpeta sin `app/`:
 
 ```bash
 python3 -m http.server 8765 --directory app
 ```
 
-Abre `http://localhost:8765` para NovaGenesis seedmap semi-3D, NovaTerra, Laboratorio Somático estilo WorldBox, Atlas vivo y E66/ciencia.
+Abre `http://localhost:8765` para NovaGenesis seedmap semi-3D, NovaTerra, Laboratorio Somático estilo WorldBox, Atlas vivo y E66/ciencia. En Windows, si sale 404, revisa `docs/23-arquitectura-corregida-y-arranque.md`: casi seguro estás fuera del repo o el puerto está ocupado.
 
 ## Estado y siguiente paso
 
