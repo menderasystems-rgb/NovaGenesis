@@ -307,4 +307,24 @@ const periodicBox=document.createElement('div');periodicBox.className='brushes';
 $('brushes').after(periodicBox);
 document.querySelectorAll('[data-element]').forEach(b=>b.addEventListener('click',()=>{state.brush=b.dataset.element;log('Elemento somático: '+state.brush);}));
 
+// --- Texturas IA HD con continuidad por espejo ---
+const TEXTURE_FILES=window.GEN2Z_TEXTURES||{genesis:'textures/media-generation-novagenesis-cosmic-relief-seam-0-6402750a-c9af-4e0d-a9e7-f4b483599bf1.webp',terra:'textures/media-generation-novaterra-planet-surface-seaml-0-bb4d71d7-a587-4acc-84e8-1eb6dec81926.webp',somatic:'textures/media-generation-somatic-worldbox-terrain-seaml-0-1d0d22da-744b-4e63-ac79-b503a86bb131.webp',galaxy:'textures/media-generation-galaxy-cluster-sprite-0-f017d355-7ade-471a-9f54-633e4fdad688.webp'};
+const TEXTURES={};for(const [k,src] of Object.entries(TEXTURE_FILES)){const img=new Image();img.onload=()=>renderAll();img.src=src;TEXTURES[k]=img;}
+function drawMirroredTexture(x,img,canvas,cam,scale,alpha){
+  if(!img||!img.complete||!img.naturalWidth)return false;
+  const size=720*scale*cam.zoom,ox=(-cam.x*cam.zoom)%(size*2),oy=(-cam.y*cam.zoom)%(size*2);
+  x.save();x.globalAlpha=alpha;
+  for(let yy=oy-size*2;yy<canvas.height+size;yy+=size)for(let xx=ox-size*2;xx<canvas.width+size;xx+=size){
+    const ix=Math.round((xx-ox)/size),iy=Math.round((yy-oy)/size);
+    x.save();x.translate(xx+(ix%2?size:0),yy+(iy%2?size:0));x.scale(ix%2?-1:1,iy%2?-1:1);x.drawImage(img,0,0,size,size);x.restore();
+  }
+  x.restore();return true;
+}
+const drawGenesisLOD=drawGenesis;
+drawGenesis=function(){drawGenesisLOD();const c=$('genesisCanvas'),x=c.getContext('2d');x.save();x.globalCompositeOperation='overlay';drawMirroredTexture(x,TEXTURES.genesis,c,state.camera.genesis,1.15,.42);x.restore();};
+const drawTerraSolar=drawTerra;
+drawTerra=function(){drawTerraSolar();const c=$('terraCanvas'),x=c.getContext('2d'),cam=state.camera.terra,[cx,cy]=worldToScreen(cam,c,0,0),R=235*cam.zoom;if(TEXTURES.terra&&TEXTURES.terra.complete){x.save();x.beginPath();x.arc(cx,cy,R,0,7);x.clip();x.globalAlpha=.72;x.drawImage(TEXTURES.terra,cx-R,cy-R,R*2,R*2);const sh=x.createLinearGradient(cx-R,cy,cx+R,cy);sh.addColorStop(.55,'rgba(0,0,0,0)');sh.addColorStop(1,'rgba(0,0,0,.68)');x.fillStyle=sh;x.fillRect(cx-R,cy-R,R*2,R*2);x.restore();x.strokeStyle='rgba(184,255,241,.9)';x.lineWidth=3;x.beginPath();x.arc(cx,cy,R,0,7);x.stroke();}};
+const drawSomaticBase=drawSomatic;
+drawSomatic=function(){drawSomaticBase();const c=$('somaticCanvas');if(c&&TEXTURES.somatic&&TEXTURES.somatic.complete){const x=c.getContext('2d');x.save();x.globalAlpha=.34;x.globalCompositeOperation='overlay';x.drawImage(TEXTURES.somatic,0,0,c.width,c.height);x.restore();}};
+
 generate();
