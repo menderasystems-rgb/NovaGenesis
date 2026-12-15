@@ -110,15 +110,15 @@ document.querySelectorAll('.tabs button').forEach(btn=>btn.addEventListener('cli
 $('candidates').addEventListener('input',e=>$('candidatesOut').textContent=e.target.value);$('anti').addEventListener('input',e=>$('antiOut').textContent=e.target.value+'%');
 $('generate').addEventListener('click',generate);
 $('extract').addEventListener('click',()=>{const best=[...state.markers].sort((a,b)=>b.level-a.level)[0];log(best?`Extraído ${best.target} nivel ${best.level} a Laboratorio Somático con cápsula.`:'Sin marcadores.');document.querySelector('[data-tab="somatico"]').click()});
-function attachMap(canvasId,key,infoId){const canvas=$(canvasId);let drag=null,moved=false;
+function attachMap(canvasId,key,infoId,pan=true){const canvas=$(canvasId);let drag=null,moved=false;
  canvas.addEventListener('wheel',e=>{e.preventDefault();const cam=state.camera[key];cam.zoom=Math.max(.24,Math.min(5,cam.zoom*(e.deltaY<0?1.14:.88)));renderActive()},{passive:false});
  canvas.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,camX:state.camera[key].x,camY:state.camera[key].y};moved=false;canvas.setPointerCapture(e.pointerId)});
- canvas.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)>4)moved=true;state.camera[key].x=drag.camX-dx/state.camera[key].zoom;state.camera[key].y=drag.camY-dy/state.camera[key].zoom;renderActive()});
+ canvas.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)>4)moved=true;if(!pan)return;state.camera[key].x=drag.camX-dx/state.camera[key].zoom;state.camera[key].y=drag.camY-dy/state.camera[key].zoom;renderActive()});
  canvas.addEventListener('pointerup',e=>{if(drag&&!moved){const rect=canvas.getBoundingClientRect(),mx=(e.clientX-rect.left)*canvas.width/rect.width,my=(e.clientY-rect.top)*canvas.height/rect.height,cam=state.camera[key];let best=null,bd=1e9;for(const o of state.objects[key]){const[px,py]=w2s(cam,canvas,o.x,o.y),d=Math.hypot(px-mx,py-my);if(d<bd){bd=d;best=o}}
   if(best&&bd<90){state.selected=best.id;$(infoId).innerHTML=`<strong>${best.kind} · ${best.id}</strong><br>${best.info}<br><small>Atlas vivo · E66 base · nivel ${best.level}</small>`;log(`Seleccionado ${best.kind} ${best.id}`)}}drag=null;renderActive()})}
-attachMap('genesisCanvas','genesis','genesisInfo');attachMap('terraCanvas','terra','terraInfo');
+attachMap('genesisCanvas','genesis','genesisInfo');attachMap('terraCanvas','terra','terraInfo',false); // NovaTerra: arrastrar rota el planeta, no panea la cámara
 document.querySelectorAll('[data-zoom]').forEach(b=>b.addEventListener('click',()=>{const[key,dir]=b.dataset.zoom.split(':');state.camera[key].zoom=Math.max(.24,Math.min(5,state.camera[key].zoom*(dir==='1'?1.25:.8)));renderActive()}));
-document.querySelectorAll('[data-reset]').forEach(b=>b.addEventListener('click',()=>{state.camera[b.dataset.reset]={x:0,y:0,zoom:b.dataset.reset==='genesis'?.55:1};renderActive()}));
+document.querySelectorAll('[data-reset]').forEach(b=>b.addEventListener('click',()=>{state.camera[b.dataset.reset]={x:0,y:0,zoom:b.dataset.reset==='genesis'?.55:1};if(b.dataset.reset==='terra'&&state.terraRot)state.terraRot={x:.35,y:.6};renderActive()}));
 // Armas NovaTerra
 const terraTools=document.createElement('div');terraTools.className='brushes';terraTools.innerHTML=[['asteroid','Asteroide'],['laser','Láser'],['blackhole','Agujero negro'],['antimatter','Antimateria'],['heal','Reparar']].map(([id,label])=>`<button data-weapon="${id}" class="${id==='asteroid'?'active':''}">${label}</button>`).join('');$('terraCanvas').before(terraTools);
 document.querySelectorAll('[data-weapon]').forEach(b=>b.addEventListener('click',()=>{state.weapon=b.dataset.weapon;document.querySelectorAll('[data-weapon]').forEach(v=>v.classList.remove('active'));b.classList.add('active');log('Arma NovaTerra: '+state.weapon);renderActive()}));
