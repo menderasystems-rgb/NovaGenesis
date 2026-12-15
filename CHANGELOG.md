@@ -2,6 +2,14 @@
 
 Todos los cambios importantes de diseño y código se registrarán aquí.
 
+## [0.8.0] - 2026-12-15
+
+### Añadido
+
+- Gen2Z-0 «Semilla»: paquete Python inicial con circuito completo de juguete, CLI, event log con hash encadenado, Atlas mínimo, extracción, experimento somático y comparación E66/placebo/sin E66.
+- Pruebas unitarias de determinismo, casos de juguete, cadena de eventos y comparación E66.
+- Documento de resultados y límites de la primera corrida.
+
 ## [0.7.0] - 2026-12-15
 
 ### Añadido

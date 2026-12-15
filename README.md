@@ -154,6 +154,7 @@ La regla general es **novedad con criterio mínimo**: conservar lo nuevo solo si
 - [Auditoría de huecos antes de escalar](docs/15-auditoria-huecos-antes-de-escalar.md)
 - [Contratos y esquemas P0](docs/16-contratos-y-esquemas-p0.md)
 - [Casos de juguete y calibración](docs/17-casos-juguete-calibracion.md)
+- [Gen2Z-0 «Semilla»](docs/18-gen2z0-semilla.md)
 - [Glosario](docs/glosario.md)
 
 ## Estado y siguiente paso
