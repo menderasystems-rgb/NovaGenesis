@@ -1,6 +1,8 @@
-# NovaGenesis
+# Gen2Z — NovaGenesis
 
 > Laboratorio computacional para descubrir cómo puede empezar todo: sustratos, universos, sistemas solares, vida y mentes que evolucionan sin guion.
+
+**Gen2Z** es el programa completo. Alberga **NovaGenesis**, **NovaTerra** y el **Laboratorio Somático**, con E66 evolutivo y múltiples LLM investigadores de fondo.
 
 NovaGenesis es un proyecto de investigación y diseño de sistemas. No busca construir otro juego con reglas humanas disfrazadas de ciencia, ni una simulación bonita donde ya sabemos qué va a pasar. Busca un entorno autónomo capaz de explorar orígenes posibles, dejar que los mundos fértiles evolucionen por sí mismos y experimentar sobre copias derivadas sin contaminar el mundo primario.
 
@@ -145,6 +147,8 @@ La regla general es **novedad con criterio mínimo**: conservar lo nuevo solo si
 - [Revisión crítica: incoherencias e incertidumbres](docs/08-revision-critica.md)
 - [Hoja de ruta](docs/09-hoja-de-ruta.md)
 - [Metagramática](docs/10-metagramatica.md)
+- [Diseño técnico de Gen2Z](docs/11-diseno-tecnico-gen2z.md)
+- [Auditoría de simuladores para NovaTerra](docs/12-auditoria-simuladores-novaterra.md)
 - [Glosario](docs/glosario.md)
 
 ## Estado y siguiente paso

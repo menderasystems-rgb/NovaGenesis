@@ -2,6 +2,16 @@
 
 Todos los cambios importantes de diseño y código se registrarán aquí.
 
+## [0.3.0] - 2026-12-15
+
+### Añadido
+
+- Nombre del programa completo: **Gen2Z**, que alberga NovaGenesis, NovaTerra y Laboratorio Somático.
+- Diseño técnico previo a prototipo: lenguajes, sistemas principales, datos, Atlas vivo, semillas jerárquicas, capas procedurales y extracción de derivados.
+- Detección y marcado de planetas fértiles, vida posible y vida real dentro de universos creados.
+- Auditoría inicial de simuladores para NovaTerra con licencias e integración por adaptadores.
+- Base hereditaria no presupuesta: ADN solo si emerge; en general, estructura hereditaria como grafo/programa de desarrollo.
+
 ## [0.2.0] - 2026-12-15
 
 ### Añadido

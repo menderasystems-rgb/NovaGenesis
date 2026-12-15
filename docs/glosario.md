@@ -87,3 +87,23 @@ Versión de control de E66 con ruido o parámetros inútiles para comprobar si E
 ## Gramática competidora
 
 Metagramática alternativa que busca mundos con primitivas u operadores distintos para evitar depender de una única forma de pensar.
+
+## Gen2Z
+
+Programa completo que alberga NovaGenesis, NovaTerra y el Laboratorio Somático.
+
+## Atlas vivo
+
+Mapa autónomo y creciente de universos y sistemas solares, con relieve 3D, capas científicas, fertilidad, vida posible o real, incertidumbre y genealogía.
+
+## Cápsula de contexto
+
+Paquete que acompaña a un derivado extraído: estado, leyes, historia, dependencias, semillas, escala y nivel de contaminación.
+
+## Semilla jerárquica
+
+Sistema de semillas derivadas por capas: gramática, universo, estructura, sistema solar, planeta, región y organismo o suceso.
+
+## Estructura hereditaria
+
+Base física e informativa que transmite herencia en una forma de vida. Puede ser ADN, otra química, una red, un grafo regulador o una forma nueva.

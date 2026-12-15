@@ -107,3 +107,36 @@ No se presuponen bloques ni terreno. Esas categorías solo aparecerían si el su
 - Universos derivados para el Laboratorio Somático.
 - Candidatos a universo primario.
 - Resultados negativos que cierran regiones del espacio de búsqueda.
+
+
+## Universos completos, planetas y mapa vivo
+
+NovaGenesis no crea solo leyes abstractas. Crea universos completos y todo lo que conlleva crear un universo: estructuras, sistemas planetarios y planetas con o sin vida.
+
+Mientras un universo evoluciona, NovaGenesis debe detectar:
+
+- Planetas fértiles.
+- Posibilidad de evolución de vida.
+- Química compleja y prebiótica.
+- Replicadores y ecosistemas.
+- Vida compleja, agentes y mentes candidatas.
+
+Esos hallazgos se marcarán en un **Atlas vivo**: un mapa enorme, autónomo y creciente, parecido en espíritu a un seed map tipo Chunkbase pero con relieve 3D, tiempo real, capas científicas, incertidumbre y genealogía.
+
+El mapa no será omnisciente. Distinguirá lo desconocido, inferido, observado, simulado y confirmado dentro del mundo.
+
+## Extracción de derivados
+
+Cualquier cosa dentro de un universo podrá extraerse como derivado con cápsula de contexto:
+
+- Planetas y sistemas solares a NovaTerra.
+- Regiones, especies, moléculas, máquinas o fenómenos al Laboratorio Somático.
+- Estructuras hereditarias y ecosistemas a experimentación controlada.
+
+El universo primario seguirá intacto. La extracción crea una rama independiente con historia, leyes, dependencias y nivel de contaminación registrados.
+
+## Procedural por semillas y capas
+
+La generación usará semillas jerárquicas y capas procedurales esteroidadas: sustrato, constantes, topología, campos, estructuras, sistemas planetarios, geología, clima, química, ecología y cultura si emerge.
+
+Cada capa aplicará ciencia, aleatoriedad registrada y controles de viabilidad o fallo. El sistema debe complicarse y complejizarse más y más, no repetir el mismo terreno con otro color.
