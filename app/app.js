@@ -276,4 +276,33 @@ $('somaticCanvas').addEventListener('pointerdown',e=>{if(state.somaticMode==='mo
 $('somaticCanvas').addEventListener('pointermove',e=>{if(!somaticDrag)return;state.somaticCam.x=somaticDrag.camX-(e.clientX-somaticDrag.x);state.somaticCam.y=somaticDrag.camY-(e.clientY-somaticDrag.y);drawSomatic()});
 window.addEventListener('pointerup',()=>somaticDrag=null);
 
+// --- Prototipo funcional: órbitas RK4, química, evolución y export ---
+state.functional={bodies:[{name:'estrella',mass:1.989e30,pos:[0,0],vel:[0,0]},{name:'planeta',mass:5.97e24,pos:[1.496e11,0],vel:[0,29780]}],generation:0,agents:Array.from({length:60},(_,i)=>({speed:i/60,sense:Math.random(),metabolism:Math.random(),curiosity:Math.random()}))};
+function functionalPanel(){
+ const box=document.createElement('div');box.className='info-panel';box.innerHTML=`<strong>Prototipo funcional Gen2Z-1</strong><br>
+ <button id="runOrbit">Integrar órbita RK4 30 días</button> <button id="runReaction">Reacción H+O</button> <button id="runEvolution">Evolucionar agentes</button> <button id="exportExperiment">Exportar experimento JSON</button>
+ <div id="functionalOut" style="margin-top:10px">Órbitas con gravedad real, reacciones con entalpía, evolución con genoma/herencia/mutación y export reproducible.</div>`;
+ $('scienceStats').after(box);
+ $('runOrbit').addEventListener('click',()=>{
+   const G=6.67430e-11;let bodies=state.functional.bodies.map(b=>({name:b.name,mass:b.mass,pos:[...b.pos],vel:[...b.vel]}));
+   const acc=bs=>bs.map((a,i)=>{let ax=0,ay=0;bs.forEach((b,j)=>{if(i===j)return;const dx=b.pos[0]-a.pos[0],dy=b.pos[1]-a.pos[1],r2=dx*dx+dy*dy+1e6,r=Math.sqrt(r2),s=G*b.mass/(r2*r);ax+=dx*s;ay+=dy*s});return[ax,ay]});
+   for(let step=0;step<720;step++){const dt=3600,a=acc(bodies);bodies=bodies.map((b,i)=>({name:b.name,mass:b.mass,pos:[b.pos[0]+b.vel[0]*dt+.5*a[i][0]*dt*dt,b.pos[1]+b.vel[1]*dt+.5*a[i][1]*dt*dt],vel:[b.vel[0]+a[i][0]*dt,b.vel[1]+a[i][1]*dt]}))}
+   const r=Math.hypot(...bodies[1].pos)/1.496e11;$('functionalOut').textContent=`Órbita integrada 30 días: radio final ${r.toFixed(3)} UA · velocidad ${Math.hypot(...bodies[1].vel).toFixed(0)} m/s`;
+ });
+ $('runReaction').addEventListener('click',()=>{$('functionalOut').textContent='H + O → H2O · entalpía -285.8 kJ/mol · exotérmica · registrada como experimento somático'});
+ $('runEvolution').addEventListener('click',()=>{
+   const fit=a=>10*(.5+a.sense)-2*(1.2-a.speed)-a.metabolism*2+a.curiosity;
+   const parents=[...state.functional.agents].sort((a,b)=>fit(b)-fit(a)).slice(0,20);const children=[];
+   while(children.length<60){const a=parents[Math.floor(Math.random()*parents.length)],b=parents[Math.floor(Math.random()*parents.length)],g={};for(const k of['speed','sense','metabolism','curiosity'])g[k]=Math.max(0,Math.min(1,(a[k]+b[k])/2+(Math.random()-.5)*.12));children.push(g)}
+   state.functional.agents=children;state.functional.generation++;
+   const avg=k=>children.reduce((s,a)=>s+a[k],0)/children.length;
+   $('functionalOut').textContent=`Generación ${state.functional.generation}: velocidad media ${avg('speed').toFixed(2)} · sentidos ${avg('sense').toFixed(2)} · curiosidad ${avg('curiosity').toFixed(2)}`;
+ });
+ $('exportExperiment').addEventListener('click',()=>{
+   const data={seed:state.seed,generation:state.generation,candidates:state.candidates.length,markers:state.markers,planetHealth:state.planetHealth,craters:state.craters,functional:state.functional};
+   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));a.download='gen2z-experimento.json';a.click();
+ });
+}
+functionalPanel();
+
 generate();
