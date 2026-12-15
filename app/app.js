@@ -18,7 +18,7 @@ function classify(v, evidence=[]) {
   return (v.energy>=.45 && v.matter>=.45 && v.stability>=.45 && v.time>=.35 && v.chemistry>=.3 && v.information>=.12) ? 2 : 1;
 }
 function generate() {
-  state.seed = $('seed').value || 'gen2z-demo';
+  state.generation=(state.generation||0)+1; state.seed = ($('seed').value || 'gen2z-demo') + (state.generation>1 ? '-g'+state.generation : ''); log('Generando universo...');
   const n = Number($('candidates').value);
   state.candidates = [];
   for (let i=0;i<n;i++) {
@@ -157,4 +157,79 @@ $('somaticCanvas').addEventListener('pointerdown',e=>{
 $('somaticStep').addEventListener('click',somaticStep);
 $('somaticReset').addEventListener('click',()=>resetSomatic(true));
 $('somaticRun').addEventListener('click',e=>{if(state.timer){clearInterval(state.timer);state.timer=null;e.target.textContent='Auto';}else{state.timer=setInterval(somaticStep,180);e.target.textContent='Parar';}});
+// --- Mapa vivo interactivo: cámara, zoom, arrastre, clic e información ---
+state.camera={genesis:{x:0,y:0,zoom:1},terra:{x:0,y:0,zoom:1}};
+state.mapObjects={genesis:[],terra:[]};
+state.selected=null;
+state.animTick=0;
+const WORLD={w:2600,h:1700};
+function worldToScreen(cam,canvas,x,y){return [canvas.width/2+(x-cam.x)*cam.zoom,canvas.height/2+(y-cam.y)*cam.zoom];}
+function screenToWorld(cam,canvas,x,y){return [cam.x+(x-canvas.width/2)/cam.zoom,cam.y+(y-canvas.height/2)/cam.zoom];}
+function buildGenesisObjects(){
+  const r=rng(state.seed+'/objects'); const objs=[];
+  const kinds=[['galaxia','#7aa2ff',26],['cúmulo de galaxias','#bde0fe',38],['agujero negro','#000000',22],['antimateria','#00f5d4',18],['nebulosa','#c77dff',30]];
+  for(let i=0;i<90;i++){const [kind,color,size]=kinds[i%kinds.length];objs.push({id:`obj_${i}`,kind,color,size,x:r()*WORLD.w-WORLD.w/2,y:r()*WORLD.h-WORLD.h/2,level:1+Math.floor(r()*4),info:`${kind} procedural · semilla ${state.seed} · Atlas/E66 activo`});}
+  state.candidates.filter(c=>!c.failure&&c.level>=2).slice(0,160).forEach((c,i)=>objs.push({id:c.id,kind:c.level>=4?'planeta prebiótico':c.level===3?'planeta químico':'planeta fértil',color:c.level>=4?'#ff8bd1':c.level===3?'#ffd166':'#48e5c2',size:9+c.level*3,x:c.x*WORLD.w-WORLD.w/2,y:c.y*WORLD.h-WORLD.h/2,level:c.level,info:`${c.grammar} · complejidad ${c.complexity.toFixed(2)} · incertidumbre ${c.v.uncertainty.toFixed(2)}`}));
+  state.mapObjects.genesis=objs;
+}
+function drawGenesis(){
+  buildGenesisObjects();
+  const c=$('genesisCanvas'),x=c.getContext('2d'),cam=state.camera.genesis;
+  x.clearRect(0,0,c.width,c.height); x.fillStyle='#030712'; x.fillRect(0,0,c.width,c.height);
+  const tile=54, r=rng(state.seed+'/relief-live');
+  const heights=new Map();
+  const heightAt=(i,j)=>{const k=i+','+j; if(!heights.has(k))heights.set(k,Math.sin(i*.32+j*.17)*.45+Math.cos(j*.27-i*.11)*.35+((hashSeed(state.seed+k)%100)/100-.5)*.5); return heights.get(k);};
+  const [wx0,wy0]=screenToWorld(cam,c,0,0),[wx1,wy1]=screenToWorld(cam,c,c.width,c.height);
+  const i0=Math.floor(wx0/tile)-1,i1=Math.ceil(wx1/tile)+1,j0=Math.floor(wy0/tile)-1,j1=Math.ceil(wy1/tile)+1;
+  for(let j=j1;j>=j0;j--)for(let i=i0;i<=i1;i++){
+    const h=heightAt(i,j),[px,py]=worldToScreen(cam,c,i*tile,j*tile),w=tile*cam.zoom,hh=tile*.58*cam.zoom,lift=h*34*cam.zoom;
+    const hue=218-h*105,light=15+Math.max(0,h)*30;
+    x.fillStyle=`hsl(${hue} 78% ${light}%)`;x.beginPath();x.moveTo(px,py+hh-lift);x.lineTo(px+w/2,py-lift);x.lineTo(px+w,py+hh-lift);x.lineTo(px+w/2,py+hh+12*cam.zoom-lift);x.closePath();x.fill();
+    x.strokeStyle='rgba(255,255,255,.07)';x.stroke();
+  }
+  const t=Date.now()/700;
+  for(const o of state.mapObjects.genesis){
+    const [px,py]=worldToScreen(cam,c,o.x,o.y); if(px<-80||py<-80||px>c.width+80||py>c.height+80)continue;
+    const pulse=1+Math.sin(t+hashSeed(o.id)%10)*.12,rad=o.size*cam.zoom*pulse;
+    const g=x.createRadialGradient(px,py,0,px,py,rad*2.4);g.addColorStop(0,o.color);g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.beginPath();x.arc(px,py,rad*2.4,0,7);x.fill();
+    x.fillStyle=o.color;x.beginPath();x.arc(px,py,Math.max(3,rad*.45),0,7);x.fill();
+    x.strokeStyle=state.selected===o.id?'#ffffff':'rgba(255,255,255,.55)';x.lineWidth=state.selected===o.id?3:1;x.beginPath();x.arc(px,py,rad,0,7);x.stroke();
+    if(cam.zoom>.72){x.fillStyle='#eef6ff';x.font='700 13px system-ui';x.fillText(o.kind,px+rad+4,py+4);}
+  }
+  x.fillStyle='rgba(3,7,18,.78)';x.fillRect(16,16,760,44);x.fillStyle='#eef6ff';x.font='700 22px system-ui';x.fillText(`NovaGenesis vivo · zoom ${cam.zoom.toFixed(2)} · semilla ${state.seed}`,28,45);
+  const viable=state.candidates.filter(c=>!c.failure).length,fertile=state.candidates.filter(c=>c.level>=2).length;
+  stats($('genesisStats'),[[state.candidates.length,'candidatos'],[viable,'viables'],[fertile,'fértiles o mejor'],[state.mapObjects.genesis.length,'objetos clicables'],[cam.zoom.toFixed(2),'zoom'],['vivo','arrastra / rueda / clic']]);
+}
+function drawTerra(){
+  const c=$('terraCanvas'),x=c.getContext('2d'),cam=state.camera.terra,sys=state.systems[0]; if(!sys)return;
+  x.clearRect(0,0,c.width,c.height);x.fillStyle='#030712';x.fillRect(0,0,c.width,c.height);
+  const objs=[{id:'estrella_principal',kind:'estrella',color:'#ffd166',size:42,x:0,y:0,level:0,info:'Estrella central · flujo energético del sistema'}];
+  sys.bodies.forEach((b,i)=>{const radius=180+b.orbit*1050,ang=b.angle+Date.now()/9000*(1/(1+i*.35));objs.push({id:b.id,kind:b.level>=2?'planeta fértil':'planeta',color:b.level>=2?'#48e5c2':'#7aa2ff',size:b.size+8,x:Math.cos(ang)*radius,y:Math.sin(ang)*radius*.46,level:b.level,info:`Nivel ${b.level} · evidencia ${b.evidence.join(', ')||'vector fertilidad'} · incertidumbre ${b.v.uncertainty.toFixed(2)}`});});
+  objs.push({id:'agujero_negro_local',kind:'agujero negro',color:'#000000',size:30,x:760,y:-330,level:0,info:'Agujero negro local · lente gravitacional y disco de acreción'});
+  objs.push({id:'agujero_blanco_local',kind:'agujero blanco',color:'#ffffff',size:26,x:-780,y:330,level:0,info:'Agujero blanco teórico · salida de materia/energía, hipótesis marcada'});
+  state.mapObjects.terra=objs;
+  for(const b of sys.bodies){const radius=180+b.orbit*1050,[cx,cy]=worldToScreen(cam,c,0,0);x.strokeStyle='rgba(160,190,255,.3)';x.beginPath();x.ellipse(cx,cy,radius*cam.zoom,radius*.46*cam.zoom,0,0,7);x.stroke();}
+  for(const o of objs){const [px,py]=worldToScreen(cam,c,o.x,o.y),rad=o.size*cam.zoom;const g=x.createRadialGradient(px,py,0,px,py,rad*2.6);g.addColorStop(0,o.color);g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.beginPath();x.arc(px,py,rad*2.6,0,7);x.fill();x.fillStyle=o.color;x.beginPath();x.arc(px,py,Math.max(4,rad*.55),0,7);x.fill();x.strokeStyle=state.selected===o.id?'#fff':'rgba(255,255,255,.6)';x.beginPath();x.arc(px,py,rad,0,7);x.stroke();x.fillStyle='#eef6ff';x.font='700 14px system-ui';x.fillText(`${o.kind} ${o.id}`,px+rad+5,py+4);}
+  x.fillStyle='rgba(3,7,18,.78)';x.fillRect(16,16,820,44);x.fillStyle='#eef6ff';x.font='700 22px system-ui';x.fillText(`NovaTerra detalle vivo · ${sys.id} · zoom ${cam.zoom.toFixed(2)}`,28,45);
+  stats($('terraStats'),[[state.systems.length,'sistemas solares'],[state.markers.length,'planetas marcados'],[state.markers.filter(m=>m.level>=2).length,'fértiles o mejor'],[objs.length,'objetos clicables'],['Atlas+E66','base común'],['REBOUND','adaptador objetivo']]);
+}
+function attachMap(canvasId,key,infoId){
+  const canvas=$(canvasId);let drag=null,moved=false;
+  canvas.addEventListener('wheel',e=>{e.preventDefault();const cam=state.camera[key];cam.zoom=Math.max(.28,Math.min(4.5,cam.zoom*(e.deltaY<0?1.14:.88)));renderAll();},{passive:false});
+  canvas.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,camX:state.camera[key].x,camY:state.camera[key].y};moved=false;canvas.setPointerCapture(e.pointerId);});
+  canvas.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)>4)moved=true;state.camera[key].x=drag.camX-dx/state.camera[key].zoom;state.camera[key].y=drag.camY-dy/state.camera[key].zoom;renderAll();});
+  canvas.addEventListener('pointerup',e=>{
+    if(drag&&!moved){const rect=canvas.getBoundingClientRect(),mx=(e.clientX-rect.left)*canvas.width/rect.width,my=(e.clientY-rect.top)*canvas.height/rect.height,cam=state.camera[key];
+      let best=null,bestD=1e9;for(const o of state.mapObjects[key]){const [px,py]=worldToScreen(cam,canvas,o.x,o.y),d=Math.hypot(px-mx,py-my);if(d<bestD){bestD=d;best=o;}}
+      if(best&&bestD<70){state.selected=best.id;$(infoId).innerHTML=`<strong>${best.kind} · ${best.id}</strong><br>${best.info}<br><small>Atlas vivo · E66 base · clic registrado · nivel ${best.level}</small>`;log(`Seleccionado ${best.kind} ${best.id}`);}
+    }
+    drag=null;renderAll();
+  });
+}
+attachMap('genesisCanvas','genesis','genesisInfo');
+attachMap('terraCanvas','terra','terraInfo');
+document.querySelectorAll('[data-zoom]').forEach(btn=>btn.addEventListener('click',()=>{const [key,dir]=btn.dataset.zoom.split(':');state.camera[key].zoom=Math.max(.28,Math.min(4.5,state.camera[key].zoom*(dir==='1'?1.25:.8)));renderAll();}));
+document.querySelectorAll('[data-reset]').forEach(btn=>btn.addEventListener('click',()=>{state.camera[btn.dataset.reset]={x:0,y:0,zoom:1};renderAll();}));
+setInterval(()=>{if(document.querySelector('#tab-novagenesis.active')||document.querySelector('#tab-novaterra.active'))renderAll();},900);
+
 generate();
