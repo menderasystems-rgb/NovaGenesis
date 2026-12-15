@@ -221,4 +221,42 @@ $('genesisCanvas').before(genesisRotate);
 $('genesisRotate').addEventListener('input',e=>{state.genesisAngle=Number(e.target.value)*Math.PI/180;drawGenesis()});
 $('genesisNorth').addEventListener('click',()=>{state.genesisAngle=0;$('genesisRotate').value=0;drawGenesis()});
 
+// --- Corrección: NovaTerra planeta solo, esfera por píxel; NovaGenesis objetos con imagen ---
+drawTerra=function(){
+ const c=$('terraCanvas'),x=c.getContext('2d'),cam=state.camera.terra;
+ const bg=x.createRadialGradient(c.width*.5,c.height*.48,0,c.width*.5,c.height*.48,780);bg.addColorStop(0,'#102a4d');bg.addColorStop(1,'#02040a');x.fillStyle=bg;x.fillRect(0,0,c.width,c.height);
+ const r=rng(state.seed+'/stars');x.fillStyle='#fff';for(let i=0;i<280;i++){x.globalAlpha=.25+r()*.75;x.fillRect(r()*c.width,r()*c.height,2,2)}x.globalAlpha=1;
+ const[cx,cy]=w2s(cam,c,0,0),R=250*cam.zoom;
+ // Esfera real por píxel: lat/lon desde textura, rotación Y, inclinación X, luz.
+ if(TEXTURES.terra?.complete){
+   const off=document.createElement('canvas');off.width=off.height=512;const ox=off.getContext('2d');ox.drawImage(TEXTURES.terra,0,0,512,512);
+   const src=ox.getImageData(0,0,512,512),out=x.createImageData(Math.ceil(R*2),Math.ceil(R*2));
+   for(let py=0;py<out.height;py++)for(let px=0;px<out.width;px++){
+     const nx=(px-R)/R,ny=(py-R)/R,d2=nx*nx+ny*ny;if(d2>1)continue;const nz=Math.sqrt(1-d2);
+     const lat=Math.asin(Math.max(-1,Math.min(1,ny*Math.cos(state.terraRot.x)-nz*Math.sin(state.terraRot.x))));
+     const lon=Math.atan2(nx,nz)+state.terraRot.y;
+     let u=((lon/(Math.PI*2))%1+1)%1,v=0.5-lat/Math.PI;
+     const sx=Math.floor(u*511),sy=Math.max(0,Math.min(511,Math.floor(v*511))),si=(sy*512+sx)*4,di=(py*out.width+px)*4;
+     const light=.28+.72*Math.max(0,nx*-.55+ny*-.35+nz*.76);
+     out.data[di]=src.data[si]*light;out.data[di+1]=src.data[si+1]*light;out.data[di+2]=src.data[si+2]*light;out.data[di+3]=255;
+   }
+   const tmp=document.createElement('canvas');tmp.width=out.width;tmp.height=out.height;tmp.getContext('2d').putImageData(out,0,0);x.drawImage(tmp,cx-R,cy-R);
+ }
+ x.save();x.beginPath();x.arc(cx,cy,R,0,7);x.clip();
+ for(const cr of state.craters){const px=cx+cr.x*R,py=cy+cr.y*R,rad=cr.r*R;const g=x.createRadialGradient(px,py,0,px,py,rad*2);g.addColorStop(0,'rgba(0,0,0,.95)');g.addColorStop(.55,'rgba(80,35,15,.85)');g.addColorStop(1,'rgba(255,120,40,0)');x.fillStyle=g;x.beginPath();x.arc(px,py,rad*2,0,7);x.fill()}
+ const atm=x.createRadialGradient(cx,cy,R*.84,cx,cy,R*1.08);atm.addColorStop(0,'rgba(72,229,194,0)');atm.addColorStop(1,`rgba(72,229,194,${0.18+(state.atmosphere||70)/130})`);x.fillStyle=atm;x.fillRect(cx-R*1.1,cy-R*1.1,R*2.2,R*2.2);
+ if(state.planetHealth<55){x.strokeStyle='rgba(255,90,78,.85)';x.lineWidth=2;for(let i=0;i<14;i++){x.beginPath();let px=cx+Math.sin(i*2.7)*R*.65,py=cy+Math.cos(i*1.9)*R*.65;x.moveTo(px,py);for(let k=0;k<5;k++){px+=Math.sin(i+k)*R*.12;py+=Math.cos(i-k)*R*.12;x.lineTo(px,py)}x.stroke()}}
+ x.restore();x.strokeStyle='rgba(184,255,241,.95)';x.lineWidth=3;x.beginPath();x.arc(cx,cy,R,0,7);x.stroke();
+ state.particles=state.particles.filter(p=>p.life>0);for(const p of state.particles){p.x+=p.vx;p.y+=p.vy;p.vy+=.03;p.life--;x.fillStyle=p.color;x.globalAlpha=Math.max(0,p.life/70);x.beginPath();x.arc(cx+p.x*R,cy+p.y*R,p.r,0,7);x.fill()}x.globalAlpha=1;
+ state.objects.terra=[{id:'planeta_principal',kind:'planeta NovaTerra',color:'#48e5c2',size:250,x:0,y:0,level:2,info:`Salud ${state.planetHealth}% · cráteres ${state.craters.length} · arrastra para rotar · doble clic impacto`}];
+ x.fillStyle='rgba(3,7,18,.88)';x.fillRect(16,16,930,76);x.fillStyle='#eef6ff';x.font='700 22px system-ui';x.fillText(`NovaTerra planeta 3D · salud ${state.planetHealth}% · arma ${state.weapon}`,28,45);
+ x.font='15px system-ui';x.fillStyle='#a9bdd3';x.fillText('Solo planeta detalle: arrastra para rotar · rueda zoom · doble clic impacto · sin planetas orbitando mezclados',28,71);
+ stats($('terraStats'),[[state.planetHealth+'%','salud planeta'],[state.craters.length,'cráteres'],[state.weapon,'arma'],[state.atmosphere+'%','atmósfera'],[state.ocean+'%','océano'],['3D','esfera rotable']]);
+};
+// NovaGenesis: representación con imagen circular para galaxias y planetas
+const drawGenesisBeforeImages=drawGenesis;
+drawGenesis=function(){drawGenesisBeforeImages();const c=$('genesisCanvas'),x=c.getContext('2d'),cam=state.camera.genesis;
+ for(const o of state.objects.genesis){const[px,py]=w2s(cam,c,o.x,o.y),rad=Math.max(10,o.size*cam.zoom);const img=o.kind.includes('galaxia')?TEXTURES.galaxy:o.kind.includes('planeta')?TEXTURES.terra:null;if(!img?.complete)continue;
+  x.save();x.beginPath();x.arc(px,py,rad,0,7);x.clip();x.globalAlpha=.92;x.drawImage(img,px-rad,py-rad,rad*2,rad*2);x.restore();x.strokeStyle='rgba(255,255,255,.65)';x.beginPath();x.arc(px,py,rad,0,7);x.stroke()}};
+
 generate();
