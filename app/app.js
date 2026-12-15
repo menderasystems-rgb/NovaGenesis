@@ -25,7 +25,7 @@ function fbm(seed,x,y){return smooth(seed,x,y)*.52+smooth(seed+'b',x*2.13,y*2.13
 const w2s=(cam,c,x,y)=>[c.width/2+(x-cam.x)*cam.zoom,c.height/2+(y-cam.y)*cam.zoom];
 const s2w=(cam,c,x,y)=>[cam.x+(x-c.width/2)/cam.zoom,cam.y+(y-c.height/2)/cam.zoom];
 function lodName(z){return z<.45?'cúmulos/galaxias':z<.9?'galaxias/sistemas':z<1.8?'sistemas/planetas':'detalle planetario'}
-function chunkObjects(cx,cy){const r=rng(`${state.seed}/chunk/${cx}/${cy}`),o=[],bx=cx*900,by=cy*900;const add=(kind,color,size,count,level)=>{for(let i=0;i<count;i++)o.push({id:`${kind}_${cx}_${cy}_${i}`,kind,color,size,x:bx+r()*900,y:by+r()*900,level,info:`${kind} · chunk ${cx},${cy} · escala ${size} · Atlas/E66`})};
+function chunkObjects(cx,cy){const r=rng(`${state.seed}/chunk/${cx}/${cy}`),o=[],bx=cx*900,by=cy*900;const add=(kind,color,size,count,level)=>{for(let i=0;i<count;i++)o.push({id:`${kind}_${cx}_${cy}_${i}`,kind,color,size,x:bx+r()*900,y:by+r()*900,level,mass:(size*size*(0.4+r())).toFixed(1),composition:['H/He','metales','carbono','hielo','antimateria'][Math.floor(r()*5)],uncertainty:(0.12+r()*0.5).toFixed(2),evidence:level>=4?'compartimentos+catálisis':level>=3?'química compleja':level>=2?'vector fértil':'estructura',info:`${kind} · chunk ${cx},${cy} · escala ${size} · masa relativa ${(size*size*(0.4+r())).toFixed(1)} · composición ${['H/He','metales','carbono','hielo','antimateria'][Math.floor(r()*5)]} · incertidumbre ${(0.12+r()*0.5).toFixed(2)} · Atlas/E66`})};
  add('cúmulo de galaxias','#bde0fe',96,1,1);add('galaxia','#7aa2ff',50,3,1);add('agujero negro','#000',21,1,0);add('antimateria','#00f5d4',29,2,1);add('sistema solar','#ffd166',15,5,2);add('planeta fértil','#48e5c2',7,8,2);add('planeta químico','#ffb703',7,5,3);add('planeta prebiótico','#ff8bd1',8,2,4);return o}
 function visibleObjects(c){const cam=state.camera.genesis,[x0,y0]=s2w(cam,c,0,0),[x1,y1]=s2w(cam,c,c.width,c.height),o=[];for(let cy=Math.floor(y0/900)-1;cy<=Math.floor(y1/900)+1;cy++)for(let cx=Math.floor(x0/900)-1;cx<=Math.floor(x1/900)+1;cx++)o.push(...chunkObjects(cx,cy));
  return o.filter(v=>cam.zoom<.45?['cúmulo de galaxias','galaxia','agujero negro'].includes(v.kind):cam.zoom<.9?!v.kind.startsWith('planeta'):true)}
@@ -36,6 +36,10 @@ function drawGenesis(){const c=$('genesisCanvas'),x=c.getContext('2d'),cam=state
   x.fillStyle=col;x.beginPath();x.moveTo(px,py+hh-lift);x.lineTo(px+w/2,py-lift);x.lineTo(px+w,py+hh-lift);x.lineTo(px+w/2,py+hh+12*cam.zoom-lift);x.closePath();x.fill();
   x.fillStyle='rgba(0,0,0,.24)';x.beginPath();x.moveTo(px,py+hh-lift);x.lineTo(px+w/2,py+hh+12*cam.zoom-lift);x.lineTo(px+w/2,py+hh+34*cam.zoom);x.lineTo(px,py+hh+22*cam.zoom);x.closePath();x.fill();
   x.strokeStyle='rgba(255,255,255,.06)';x.stroke()}
+ // Etiquetas de región tipo seedmap
+ x.font='700 13px system-ui';x.textAlign='center';
+ for(let gy=Math.floor(wy0/620)*620;gy<wy1+620;gy+=620)for(let gx=Math.floor(wx0/620)*620;gx<wx1+620;gx+=620){const h=fbm(state.seed+'/height',gx/560,gy/560),m=fbm(state.seed+'/matter',gx/330+9,gy/330-4),[lx,ly]=w2s(cam,c,gx+310,gy+310);const label=h>.68?'Campo fértil':h<.34?'Vacío lila':m>.62?'Química dorada':'Materia azul';x.fillStyle='rgba(3,7,18,.55)';const tw=x.measureText(label).width+16;x.fillRect(lx-tw/2,ly-14,tw,22);x.fillStyle='#eef6ff';x.fillText(label,lx,ly+2)}
+ x.textAlign='left';
  state.objects.genesis=visibleObjects(c);const t=Date.now()/800;
  for(const o of state.objects.genesis){const[px,py]=w2s(cam,c,o.x,o.y),rad=Math.max(3,o.size*cam.zoom*(1+Math.sin(t+hashSeed(o.id)%9)*.05));
   if(o.kind.includes('galaxia')&&TEXTURES.galaxy?.complete){x.save();x.globalCompositeOperation='screen';x.globalAlpha=.9;x.drawImage(TEXTURES.galaxy,px-rad*1.7,py-rad*1.7,rad*3.4,rad*3.4);x.restore()}
@@ -54,7 +58,10 @@ function drawTerra(){const c=$('terraCanvas'),x=c.getContext('2d'),cam=state.cam
  else{const g=x.createRadialGradient(cx-R*.35,cy-R*.35,10,cx,cy,R);g.addColorStop(0,'#b8fff1');g.addColorStop(.4,'#2ec4b6');g.addColorStop(1,'#071426');x.fillStyle=g;x.fillRect(cx-R,cy-R,R*2,R*2)}
  for(const cr of state.craters){const px=cx+cr.x*R,py=cy+cr.y*R,rad=cr.r*R;const g=x.createRadialGradient(px,py,0,px,py,rad*2);g.addColorStop(0,'rgba(0,0,0,.95)');g.addColorStop(.55,'rgba(80,35,15,.85)');g.addColorStop(1,'rgba(255,120,40,0)');x.fillStyle=g;x.beginPath();x.arc(px,py,rad*2,0,7);x.fill();x.strokeStyle='#ff8c42';x.stroke()}
  const sh=x.createLinearGradient(cx-R,cy,cx+R,cy);sh.addColorStop(.52,'rgba(0,0,0,0)');sh.addColorStop(1,'rgba(0,0,0,.76)');x.fillStyle=sh;x.fillRect(cx-R,cy-R,R*2,R*2);
- const atm=x.createRadialGradient(cx,cy,R*.82,cx,cy,R*1.08);atm.addColorStop(0,'rgba(72,229,194,0)');atm.addColorStop(1,'rgba(72,229,194,.55)');x.fillStyle=atm;x.fillRect(cx-R*1.1,cy-R*1.1,R*2.2,R*2.2);x.restore();
+ const atm=x.createRadialGradient(cx,cy,R*.82,cx,cy,R*1.08);atm.addColorStop(0,'rgba(72,229,194,0)');atm.addColorStop(1,`rgba(72,229,194,${0.15+(state.atmosphere||70)/140})`);x.fillStyle=atm;x.fillRect(cx-R*1.1,cy-R*1.1,R*2.2,R*2.2);
+ x.fillStyle=`rgba(29,126,214,${(state.ocean||60)/260})`;x.fillRect(cx-R,cy+R*.25,R*2,R*.75);
+ if(state.planetHealth<55){x.strokeStyle='rgba(255,90,78,.85)';x.lineWidth=2;for(let i=0;i<14;i++){x.beginPath();let px=cx+(Math.sin(i*2.7)*R*.65),py=cy+(Math.cos(i*1.9)*R*.65);x.moveTo(px,py);for(let k=0;k<5;k++){px+=(Math.sin(i+k)*R*.12);py+=(Math.cos(i-k)*R*.12);x.lineTo(px,py)}x.stroke()}}
+ x.restore();
  x.strokeStyle='rgba(184,255,241,.9)';x.lineWidth=3;x.beginPath();x.arc(cx,cy,R,0,7);x.stroke();
  state.particles=state.particles.filter(p=>p.life>0);for(const p of state.particles){p.x+=p.vx;p.y+=p.vy;p.vy+=.03;p.life--;x.fillStyle=p.color;x.globalAlpha=Math.max(0,p.life/70);x.beginPath();x.arc(cx+p.x*R,cy+p.y*R,p.r,0,7);x.fill()}x.globalAlpha=1;
  const objs=[{id:'planeta_principal',kind:'planeta NovaTerra',color:'#48e5c2',size:238,x:0,y:0,level:2,info:`Salud ${state.planetHealth}% · cráteres ${state.craters.length} · doble clic impacto`}];
@@ -83,10 +90,13 @@ function somaticStep(){const rows=state.somatic.length,cols=state.somatic[0].len
   if(cell==='fire'&&n.includes('water'))next[j][i]='rock';else if((cell==='grass'||cell==='forest')&&n.includes('fire')&&r()<.65)next[j][i]='fire';
   else if(cell==='grass'&&n.filter(v=>v==='forest').length>=2&&r()<.2)next[j][i]='forest';
   else if(cell==='ice'&&n.includes('energy')&&r()<.5)next[j][i]='water';
+  else if((cell==='H'&&n.includes('O'))||(cell==='O'&&n.includes('H')))next[j][i]='water';
+  else if((cell==='Na'&&n.includes('water'))||(cell==='water'&&n.includes('Na')))next[j][i]='energy';
+  else if((cell==='C'&&n.includes('O'))||(cell==='O'&&n.includes('C')))next[j][i]=r()<.5?'energy':'rock';
   else if(reactive.has(cell)&&n.some(v=>reactive.has(v))&&r()<.18)next[j][i]='energy'}
  state.somatic=next;
  for(const a of state.agents){a.x=Math.max(0,Math.min(cols-1,a.x+(r()-.5)*2));a.y=Math.max(0,Math.min(rows-1,a.y+(r()-.5)*2));const cell=state.somatic[Math.floor(a.y)][Math.floor(a.x)];a.hp+=cell==='forest'||cell==='grass'?1:cell==='fire'||cell==='water'?-4:-.2}
- state.agents=state.agents.filter(a=>a.hp>0);state.tick++;drawSomatic()}
+ state.agents=state.agents.filter(a=>a.hp>0);if(state.agents.length<260)for(const a of[...state.agents])if(a.hp>115&&r()<.08){a.hp-=35;state.agents.push({x:a.x+(r()-.5)*4,y:a.y+(r()-.5)*4,hp:65,kind:a.kind})}state.tick++;drawSomatic()}
 function drawAtlas(){$('atlasList').innerHTML=state.markers.slice().sort((a,b)=>b.level-a.level).map(m=>`<article class="marker level-${m.level}"><h3>${m.target} · nivel ${m.level}</h3><p>${m.system}</p><small>Evidencia: ${m.evidence.join(', ')}<br>Incertidumbre: ${m.uncertainty.toFixed(2)}<br>Refutación: semilla nueva + evidencia independiente.</small></article>`).join('')}
 function drawE66(){const c=$('e66Canvas'),x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);const viable=state.candidates.filter(v=>!v.failure);const score=v=>.22*v.v.energy+.22*v.v.matter+.18*v.v.stability+.2*v.v.chemistry+.12*v.v.information+.06*v.v.time-.08*v.v.uncertainty+.1*v.complexity;
  const modes=[['E66 crudo',[...viable].sort((a,b)=>score(b)-score(a))],['Placebo',[...viable].sort(()=>rng(state.seed+'placebo')()-.5)],['Sin E66',[...viable].sort((a,b)=>b.complexity-a.complexity)],['Lesionado',[...viable].sort((a,b)=>(b.complexity+Math.sin(hashSeed(b.id))*.2)-(a.complexity+Math.sin(hashSeed(a.id))*.2))]];
