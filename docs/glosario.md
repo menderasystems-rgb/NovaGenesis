@@ -67,3 +67,23 @@ Base de existencia e interacción de un mundo: qué hay, cómo cambia y cómo se
 ## Universo candidato
 
 Universo en prueba breve o parcial dentro del embudo de búsqueda.
+
+## Ablación
+
+Quitar una pieza del sistema y comparar para medir si aportaba algo real.
+
+## Adaptador
+
+Contrato que conecta un simulador externo con NovaTerra o el Laboratorio Somático sin copiar su código dentro del núcleo.
+
+## Presupuesto de supuestos
+
+Límite y registro de lo que la metagramática presupone antes de buscar. Cada supuesto nuevo debe justificar su coste.
+
+## E66 placebo
+
+Versión de control de E66 con ruido o parámetros inútiles para comprobar si E66 real mejora algo.
+
+## Gramática competidora
+
+Metagramática alternativa que busca mundos con primitivas u operadores distintos para evitar depender de una única forma de pensar.

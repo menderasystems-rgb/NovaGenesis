@@ -75,7 +75,7 @@ También trabaja en dos ramas:
 - **NovaTerra histórico:** reconstruir y contrastar el origen y evolución de nuestro sistema solar.
 - **NovaTerra generativo:** descubrir qué sistemas solares alternativos son fértiles, ya sea con nuestra física o con sustratos procedentes de NovaGenesis.
 
-NovaTerra es el campo de pruebas cercano y rico en datos antes de escalar a universos completos.
+NovaTerra es el campo de pruebas cercano y rico en datos antes de escalar a universos completos. No reinventará los simuladores de Tierra y sistema solar que ya existen: los integrará mediante adaptadores, los acoplará entre escalas y los esteroidará con búsqueda autónoma, E66 y experimentación en el Laboratorio Somático, respetando la licencia de cada motor.
 
 ### Mundo vivo
 
@@ -144,6 +144,7 @@ La regla general es **novedad con criterio mínimo**: conservar lo nuevo solo si
 - [Continuidad, tiempo e intervención](docs/07-continuidad-tiempo-e-intervencion.md)
 - [Revisión crítica: incoherencias e incertidumbres](docs/08-revision-critica.md)
 - [Hoja de ruta](docs/09-hoja-de-ruta.md)
+- [Metagramática](docs/10-metagramatica.md)
 - [Glosario](docs/glosario.md)
 
 ## Estado y siguiente paso

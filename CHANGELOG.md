@@ -2,6 +2,15 @@
 
 Todos los cambios importantes de diseño y código se registrarán aquí.
 
+## [0.2.0] - 2026-12-15
+
+### Añadido
+
+- Diseño inicial de la metagramática: primitivas mínimas, operadores, presupuesto de supuestos, ablación, placebo y gramáticas competidoras.
+- Refuerzo aleatorizado y esteroidado de los ocho puntos críticos.
+- Integración de NovaTerra con simuladores existentes de Tierra y sistema solar mediante adaptadores, con aviso de licencias.
+- Relación explícita NovaGenesis → NovaTerra → Laboratorio Somático.
+
 ## [0.1.0] - 2026-12-15
 
 ### Añadido
