@@ -321,10 +321,10 @@ function drawMirroredTexture(x,img,canvas,cam,scale,alpha){
   x.restore();return true;
 }
 const drawGenesisLOD=drawGenesis;
-drawGenesis=function(){drawGenesisLOD();const c=$('genesisCanvas'),x=c.getContext('2d');x.save();x.globalCompositeOperation='overlay';drawMirroredTexture(x,TEXTURES.genesis,c,state.camera.genesis,1.15,.42);x.restore();};
+drawGenesis=function(){drawGenesisLOD();const c=$('genesisCanvas'),x=c.getContext('2d');x.save();x.globalCompositeOperation='overlay';drawMirroredTexture(x,TEXTURES.genesis,c,state.camera.genesis,1.15,.20);x.restore();};
 const drawTerraSolar=drawTerra;
 drawTerra=function(){drawTerraSolar();const c=$('terraCanvas'),x=c.getContext('2d'),cam=state.camera.terra,[cx,cy]=worldToScreen(cam,c,0,0),R=235*cam.zoom;if(TEXTURES.terra&&TEXTURES.terra.complete){x.save();x.beginPath();x.arc(cx,cy,R,0,7);x.clip();x.globalAlpha=.72;x.drawImage(TEXTURES.terra,cx-R,cy-R,R*2,R*2);const sh=x.createLinearGradient(cx-R,cy,cx+R,cy);sh.addColorStop(.55,'rgba(0,0,0,0)');sh.addColorStop(1,'rgba(0,0,0,.68)');x.fillStyle=sh;x.fillRect(cx-R,cy-R,R*2,R*2);x.restore();x.strokeStyle='rgba(184,255,241,.9)';x.lineWidth=3;x.beginPath();x.arc(cx,cy,R,0,7);x.stroke();}};
 const drawSomaticBase=drawSomatic;
-drawSomatic=function(){drawSomaticBase();const c=$('somaticCanvas');if(c&&TEXTURES.somatic&&TEXTURES.somatic.complete){const x=c.getContext('2d');x.save();x.globalAlpha=.34;x.globalCompositeOperation='overlay';x.drawImage(TEXTURES.somatic,0,0,c.width,c.height);x.restore();}};
+drawSomatic=function(){drawSomaticBase();const c=$('somaticCanvas');if(c&&TEXTURES.somatic&&TEXTURES.somatic.complete){const x=c.getContext('2d');x.save();x.globalAlpha=.18;x.globalCompositeOperation='overlay';x.drawImage(TEXTURES.somatic,0,0,c.width,c.height);x.restore();}};
 
 generate();

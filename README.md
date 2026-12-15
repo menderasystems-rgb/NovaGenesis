@@ -160,6 +160,7 @@ La regla general es **novedad con criterio mínimo**: conservar lo nuevo solo si
 - [Plan Gen2Z-1 aprobado](docs/21-plan-gen2z1.md)
 - [Programa visual completo Gen2Z](docs/22-programa-visual-gen2z.md)
 - [Arquitectura corregida y arranque sin 404](docs/23-arquitectura-corregida-y-arranque.md)
+- [Auditoría completa Gen2Z](docs/24-auditoria-completa-gen2z.md)
 - [Glosario](docs/glosario.md)
 
 ## App visual
