@@ -22,7 +22,7 @@ function drawMirrored(x,img,canvas,cam,alpha){if(!img?.complete||!img.naturalWid
 function noise(seed,x,y){return(hashSeed(seed+':'+Math.floor(x)+':'+Math.floor(y))%10000)/10000}
 function smooth(seed,x,y){const xi=Math.floor(x),yi=Math.floor(y),xf=x-xi,yf=y-yi,u=xf*xf*(3-2*xf),v=yf*yf*(3-2*yf);return noise(seed,xi,yi)*(1-u)*(1-v)+noise(seed,xi+1,yi)*u*(1-v)+noise(seed,xi,yi+1)*(1-u)*v+noise(seed,xi+1,yi+1)*u*v}
 function fbm(seed,x,y){return smooth(seed,x,y)*.52+smooth(seed+'b',x*2.13,y*2.13)*.31+smooth(seed+'c',x*4.7,y*4.7)*.17}
-const w2s=(cam,c,x,y)=>[c.width/2+(x-cam.x)*cam.zoom,c.height/2+(y-cam.y)*cam.zoom];
+const w2s=(cam,c,x,y)=>{let dx=x-cam.x,dy=y-cam.y;if(cam===state.camera.genesis&&state.genesisAngle){const ca=Math.cos(state.genesisAngle),sa=Math.sin(state.genesisAngle);const rx=dx*ca-dy*sa,ry=dx*sa+dy*ca;dx=rx;dy=ry}return[c.width/2+dx*cam.zoom,c.height/2+dy*cam.zoom]};
 const s2w=(cam,c,x,y)=>[cam.x+(x-c.width/2)/cam.zoom,cam.y+(y-c.height/2)/cam.zoom];
 function lodName(z){return z<.45?'cúmulos/galaxias':z<.9?'galaxias/sistemas':z<1.8?'sistemas/planetas':'detalle planetario'}
 function chunkObjects(cx,cy){const r=rng(`${state.seed}/chunk/${cx}/${cy}`),o=[],bx=cx*900,by=cy*900;const add=(kind,color,size,count,level)=>{for(let i=0;i<count;i++)o.push({id:`${kind}_${cx}_${cy}_${i}`,kind,color,size,x:bx+r()*900,y:by+r()*900,level,mass:(size*size*(0.4+r())).toFixed(1),composition:['H/He','metales','carbono','hielo','antimateria'][Math.floor(r()*5)],uncertainty:(0.12+r()*0.5).toFixed(2),evidence:level>=4?'compartimentos+catálisis':level>=3?'química compleja':level>=2?'vector fértil':'estructura',info:`${kind} · chunk ${cx},${cy} · escala ${size} · masa relativa ${(size*size*(0.4+r())).toFixed(1)} · composición ${['H/He','metales','carbono','hielo','antimateria'][Math.floor(r()*5)]} · incertidumbre ${(0.12+r()*0.5).toFixed(2)} · Atlas/E66`})};
@@ -182,5 +182,43 @@ $('atlasList').before(atlasTools);
 $('atlasMin').addEventListener('change',()=>drawAtlas());
 const drawAtlasBase=drawAtlas;
 drawAtlas=function(){const min=Number($('atlasMin')?.value||0);const old=state.markers;state.markers=old.filter(m=>m.level>=min);drawAtlasBase();state.markers=old};
+
+// --- Calidad videojuego: NovaTerra 3D rotatable y NovaGenesis rotable ---
+state.terraRot={x:.35,y:.6};state.genesisAngle=0;
+const drawTerraBase3D=drawTerra;
+drawTerra=function(){
+ drawTerraBase3D();
+ const c=$('terraCanvas'),x=c.getContext('2d'),cam=state.camera.terra,[cx,cy]=w2s(cam,c,0,0),R=238*cam.zoom;
+ if(!TEXTURES.terra?.complete)return;
+ x.save();x.beginPath();x.arc(cx,cy,R,0,7);x.clip();
+ // Esfera por franjas longitudinales: textura envuelta, rotación Y y luz lateral.
+ const strips=96,img=TEXTURES.terra;
+ for(let i=0;i<strips;i++){
+   const lon0=-Math.PI+(i/strips)*Math.PI*2,lon1=-Math.PI+((i+1)/strips)*Math.PI*2;
+   const x0=cx+Math.sin(lon0)*R,x1=cx+Math.sin(lon1)*R;
+   if(x1<x0)continue;
+   let u=((lon0+state.terraRot.y)/(Math.PI*2))%1;if(u<0)u+=1;
+   const sx=u*img.naturalWidth,sw=img.naturalWidth/strips;
+   const light=.35+.65*Math.max(0,Math.cos(lon0+.7));
+   x.globalAlpha=.96;x.drawImage(img,sx,0,sw,img.naturalHeight,x0,cy-R,Math.max(1,x1-x0+1),R*2);
+   x.fillStyle=`rgba(0,0,20,${1-light})`;x.fillRect(x0,cy-R,Math.max(1,x1-x0+1),R*2);
+ }
+ // Latitudes suaves y terminador
+ x.globalAlpha=1;x.strokeStyle='rgba(255,255,255,.10)';
+ for(let lat=-60;lat<=60;lat+=20){const yy=cy+Math.sin(lat*Math.PI/180)*R,rr=Math.cos(lat*Math.PI/180)*R;x.beginPath();x.ellipse(cx,yy,rr,rr*.18,0,0,7);x.stroke()}
+ const sh=x.createLinearGradient(cx-R,cy,cx+R,cy);sh.addColorStop(.48,'rgba(0,0,0,0)');sh.addColorStop(1,'rgba(0,0,0,.78)');x.fillStyle=sh;x.fillRect(cx-R,cy-R,R*2,R*2);
+ x.restore();
+ x.strokeStyle='rgba(184,255,241,.95)';x.lineWidth=3;x.beginPath();x.arc(cx,cy,R,0,7);x.stroke();
+ x.fillStyle='rgba(3,7,18,.88)';x.fillRect(16,c.height-54,620,38);x.fillStyle='#eef6ff';x.font='700 15px system-ui';x.fillText('NovaTerra 3D · arrastra sobre el planeta para rotar · rueda zoom · doble clic impacto',28,c.height-30);
+};
+let terraDrag3D=null;
+$('terraCanvas').addEventListener('pointerdown',e=>{terraDrag3D={x:e.clientX,y:e.clientY,rx:state.terraRot.x,ry:state.terraRot.y}});
+$('terraCanvas').addEventListener('pointermove',e=>{if(!terraDrag3D)return;state.terraRot.y=terraDrag3D.ry+(e.clientX-terraDrag3D.x)*.008;state.terraRot.x=Math.max(-1.2,Math.min(1.2,terraDrag3D.rx+(e.clientY-terraDrag3D.y)*.006));drawTerra()});
+window.addEventListener('pointerup',()=>terraDrag3D=null);
+const genesisRotate=document.createElement('div');genesisRotate.className='brushes';
+genesisRotate.innerHTML='<label>Rotación mapa <input id="genesisRotate" type="range" min="-180" max="180" value="0"></label><button id="genesisNorth">Norte</button>';
+$('genesisCanvas').before(genesisRotate);
+$('genesisRotate').addEventListener('input',e=>{state.genesisAngle=Number(e.target.value)*Math.PI/180;drawGenesis()});
+$('genesisNorth').addEventListener('click',()=>{state.genesisAngle=0;$('genesisRotate').value=0;drawGenesis()});
 
 generate();
