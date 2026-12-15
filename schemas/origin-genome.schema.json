@@ -1,0 +1,75 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "$id": "https://gen2z.local/schemas/origin-genome.schema.json",
+  "title": "origin-genome",
+  "required": [
+    "schema_version",
+    "id",
+    "grammar",
+    "primitives",
+    "parameters",
+    "operators",
+    "priors",
+    "mutation_rates",
+    "assumption_budget",
+    "seed_stream"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z]+_[A-Za-z0-9_-]+$"
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "seed_stream": {
+      "type": "string",
+      "minLength": 1
+    },
+    "genealogy": {
+      "type": "array"
+    },
+    "uncertainty": {
+      "type": "object"
+    },
+    "evidence_level": {
+      "type": "string",
+      "enum": [
+        "unknown",
+        "inferred",
+        "observed",
+        "simulated",
+        "confirmed",
+        "refuted"
+      ]
+    },
+    "grammar": {
+      "type": "object"
+    },
+    "primitives": {
+      "type": "array"
+    },
+    "parameters": {
+      "type": "object"
+    },
+    "operators": {
+      "type": "array"
+    },
+    "priors": {
+      "type": "object"
+    },
+    "mutation_rates": {
+      "type": "object"
+    },
+    "assumption_budget": {
+      "type": "object"
+    }
+  }
+}

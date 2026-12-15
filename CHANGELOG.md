@@ -2,6 +2,14 @@
 
 Todos los cambios importantes de diseño y código se registrarán aquí.
 
+## [0.6.0] - 2026-12-15
+
+### Añadido
+
+- Inicio del orden recomendado por fases: consistencia documental y contratos/esquemas P0.
+- Esquemas JSON iniciales para sustrato, genomas, marcador, cápsula de extracción, experimento, predicción, intervención, evento y contrato de adaptador.
+- Ejemplo validado de marcador del Atlas.
+
 ## [0.5.0] - 2026-12-15
 
 ### Añadido

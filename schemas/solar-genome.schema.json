@@ -1,0 +1,88 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "$id": "https://gen2z.local/schemas/solar-genome.schema.json",
+  "title": "solar-genome",
+  "required": [
+    "schema_version",
+    "id",
+    "substrate_ref",
+    "star",
+    "disk",
+    "bodies",
+    "orbits",
+    "atmospheres",
+    "geology",
+    "climate",
+    "chemistry",
+    "ecology",
+    "seed_stream"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z]+_[A-Za-z0-9_-]+$"
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "seed_stream": {
+      "type": "string",
+      "minLength": 1
+    },
+    "genealogy": {
+      "type": "array"
+    },
+    "uncertainty": {
+      "type": "object"
+    },
+    "evidence_level": {
+      "type": "string",
+      "enum": [
+        "unknown",
+        "inferred",
+        "observed",
+        "simulated",
+        "confirmed",
+        "refuted"
+      ]
+    },
+    "substrate_ref": {
+      "type": "string",
+      "minLength": 1
+    },
+    "star": {
+      "type": "object"
+    },
+    "disk": {
+      "type": "object"
+    },
+    "bodies": {
+      "type": "array"
+    },
+    "orbits": {
+      "type": "array"
+    },
+    "atmospheres": {
+      "type": "array"
+    },
+    "geology": {
+      "type": "array"
+    },
+    "climate": {
+      "type": "array"
+    },
+    "chemistry": {
+      "type": "array"
+    },
+    "ecology": {
+      "type": "array"
+    }
+  }
+}

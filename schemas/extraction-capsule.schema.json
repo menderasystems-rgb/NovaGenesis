@@ -1,0 +1,96 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "$id": "https://gen2z.local/schemas/extraction-capsule.schema.json",
+  "title": "extraction-capsule",
+  "required": [
+    "schema_version",
+    "id",
+    "source_id",
+    "destination",
+    "state_ref",
+    "laws_ref",
+    "history",
+    "dependencies",
+    "seed_stream",
+    "scale",
+    "translation_losses",
+    "contamination_level"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z]+_[A-Za-z0-9_-]+$"
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "seed_stream": {
+      "type": "string",
+      "minLength": 1
+    },
+    "genealogy": {
+      "type": "array"
+    },
+    "uncertainty": {
+      "type": "object"
+    },
+    "evidence_level": {
+      "type": "string",
+      "enum": [
+        "unknown",
+        "inferred",
+        "observed",
+        "simulated",
+        "confirmed",
+        "refuted"
+      ]
+    },
+    "source_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "destination": {
+      "type": "string",
+      "enum": [
+        "novaterra",
+        "laboratorio_somatico"
+      ]
+    },
+    "state_ref": {
+      "type": "string",
+      "minLength": 1
+    },
+    "laws_ref": {
+      "type": "string",
+      "minLength": 1
+    },
+    "history": {
+      "type": "array"
+    },
+    "dependencies": {
+      "type": "array"
+    },
+    "scale": {
+      "type": "object"
+    },
+    "translation_losses": {
+      "type": "array"
+    },
+    "contamination_level": {
+      "type": "string",
+      "enum": [
+        "pure_emergence",
+        "initial_help",
+        "controlled_experiment",
+        "direct_design"
+      ]
+    }
+  }
+}

@@ -1,0 +1,94 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "$id": "https://gen2z.local/schemas/adapter-contract.schema.json",
+  "title": "adapter-contract",
+  "required": [
+    "schema_version",
+    "id",
+    "engine_name",
+    "engine_version",
+    "license",
+    "inputs",
+    "outputs",
+    "units",
+    "time_model",
+    "seed_support",
+    "timeout_seconds",
+    "error_model",
+    "provenance"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z]+_[A-Za-z0-9_-]+$"
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "seed_stream": {
+      "type": "string",
+      "minLength": 1
+    },
+    "genealogy": {
+      "type": "array"
+    },
+    "uncertainty": {
+      "type": "object"
+    },
+    "evidence_level": {
+      "type": "string",
+      "enum": [
+        "unknown",
+        "inferred",
+        "observed",
+        "simulated",
+        "confirmed",
+        "refuted"
+      ]
+    },
+    "engine_name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "engine_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "license": {
+      "type": "string",
+      "minLength": 1
+    },
+    "inputs": {
+      "type": "object"
+    },
+    "outputs": {
+      "type": "object"
+    },
+    "units": {
+      "type": "object"
+    },
+    "time_model": {
+      "type": "object"
+    },
+    "seed_support": {
+      "type": "boolean"
+    },
+    "timeout_seconds": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "error_model": {
+      "type": "object"
+    },
+    "provenance": {
+      "type": "object"
+    }
+  }
+}

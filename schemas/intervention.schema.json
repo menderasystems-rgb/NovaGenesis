@@ -1,0 +1,96 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "$id": "https://gen2z.local/schemas/intervention.schema.json",
+  "title": "intervention",
+  "required": [
+    "schema_version",
+    "id",
+    "world_id",
+    "branch_id",
+    "operation",
+    "internal_time",
+    "external_time",
+    "information_injected",
+    "energy_injected",
+    "reason",
+    "contamination_level"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z]+_[A-Za-z0-9_-]+$"
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "seed_stream": {
+      "type": "string",
+      "minLength": 1
+    },
+    "genealogy": {
+      "type": "array"
+    },
+    "uncertainty": {
+      "type": "object"
+    },
+    "evidence_level": {
+      "type": "string",
+      "enum": [
+        "unknown",
+        "inferred",
+        "observed",
+        "simulated",
+        "confirmed",
+        "refuted"
+      ]
+    },
+    "world_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "branch_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "operation": {
+      "type": "string",
+      "enum": [
+        "pause",
+        "resume",
+        "accelerate",
+        "rewind_branch",
+        "observe",
+        "inject",
+        "extract"
+      ]
+    },
+    "internal_time": {
+      "type": "number"
+    },
+    "external_time": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "information_injected": {
+      "type": "object"
+    },
+    "energy_injected": {
+      "type": "number"
+    },
+    "reason": {
+      "type": "string",
+      "minLength": 1
+    },
+    "contamination_level": {
+      "type": "string",
+      "minLength": 1
+    }
+  }
+}

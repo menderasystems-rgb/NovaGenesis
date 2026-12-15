@@ -1,0 +1,28 @@
+{
+  "schema_version": "0.1.0",
+  "id": "marker_demo_001",
+  "target_id": "body_demo_001",
+  "level": 2,
+  "evidence": [
+    "energy_gradient",
+    "stable_orbit"
+  ],
+  "uncertainty": {
+    "level": 0.35
+  },
+  "method": "toy_fertility_v0",
+  "refutation_test": "If energy gradient collapses for 1000 ticks, downgrade to level 1.",
+  "criteria_version": "0.1.0",
+  "fertility_vector": {
+    "energy": 0.7,
+    "matter": 0.6,
+    "stability": 0.8,
+    "chemistry": 0.4,
+    "information": 0.2,
+    "time": 0.9,
+    "uncertainty": 0.35
+  },
+  "evidence_level": "simulated",
+  "seed_stream": "master/grammar/substrate/universe/structure/solar/body",
+  "genealogy": []
+}
