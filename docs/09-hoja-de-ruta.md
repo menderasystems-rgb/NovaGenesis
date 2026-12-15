@@ -97,3 +97,10 @@ La hoja de ruta evita construir primero la catedral y descubrir después que los
 ## Regla de avance
 
 No se escala una fase porque la idea suene bien. Se escala cuando supera su prueba falsable o cuando su fracaso enseña qué cimiento hay que cambiar.
+
+
+## Puerta de especificaciones
+
+Antes de construir el prototipo se cierran las especificaciones en `docs/13-especificaciones-antes-del-prototipo.md` y los criterios en `docs/14-criterios-fertilidad-vida-y-pruebas.md`.
+
+El primer prototipo será **Gen2Z-0 «Semilla»**: circuito completo a escala de juguete, falsable, con Atlas mínimo, extracción de derivado y comparación E66/placebo. No se escala a universo primario ni a motores pesados hasta superar esa puerta.

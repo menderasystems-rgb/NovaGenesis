@@ -149,6 +149,8 @@ La regla general es **novedad con criterio mínimo**: conservar lo nuevo solo si
 - [Metagramática](docs/10-metagramatica.md)
 - [Diseño técnico de Gen2Z](docs/11-diseno-tecnico-gen2z.md)
 - [Auditoría de simuladores para NovaTerra](docs/12-auditoria-simuladores-novaterra.md)
+- [Especificaciones antes del prototipo](docs/13-especificaciones-antes-del-prototipo.md)
+- [Criterios de fertilidad, vida y pruebas](docs/14-criterios-fertilidad-vida-y-pruebas.md)
 - [Glosario](docs/glosario.md)
 
 ## Estado y siguiente paso

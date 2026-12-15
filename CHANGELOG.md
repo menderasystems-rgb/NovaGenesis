@@ -2,6 +2,13 @@
 
 Todos los cambios importantes de diseño y código se registrarán aquí.
 
+## [0.4.0] - 2026-12-15
+
+### Añadido
+
+- Especificaciones cerradas antes del prototipo: Gen2Z-0 «Semilla», metagramática formal, genomas, semillas, tiempo, continuidad, motores iniciales, hardware, modelo de datos y pruebas obligatorias.
+- Criterios de fertilidad, vida y pruebas con niveles del Atlas, vectores de fertilidad, frontera de Pareto, calibración y comparación E66/placebo.
+
 ## [0.3.0] - 2026-12-15
 
 ### Añadido
