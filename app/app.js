@@ -122,10 +122,53 @@ function setBrush(v){state.brush=v;log('Pincel somático: '+v);drawSomatic()}
 document.querySelectorAll('[data-brush]').forEach(b=>b.addEventListener('click',()=>setBrush(b.dataset.brush)));
 document.querySelectorAll('[data-element]').forEach(b=>b.addEventListener('click',()=>setBrush(b.dataset.element)));
 $('somaticCanvas').addEventListener('pointerdown',e=>{const rect=e.target.getBoundingClientRect(),cols=state.somatic[0].length,rows=state.somatic.length,i=Math.floor((e.clientX-rect.left)/rect.width*cols),j=Math.floor((e.clientY-rect.top)/rect.height*rows);
- for(let dj=-3;dj<=3;dj++)for(let di=-3;di<=3;di++){const jj=j+dj,ii=i+di;if(jj>=0&&jj<rows&&ii>=0&&ii<cols&&Math.hypot(di,dj)<=3)state.somatic[jj][ii]=state.brush==='erase'?'grass':state.brush==='life'?'forest':state.brush}
+ const bs=state.brushSize||3;for(let dj=-bs;dj<=bs;dj++)for(let di=-bs;di<=bs;di++){const jj=j+dj,ii=i+di;if(jj>=0&&jj<rows&&ii>=0&&ii<cols&&Math.hypot(di,dj)<=bs)state.somatic[jj][ii]=state.brush==='erase'?'grass':state.brush==='life'?'forest':state.brush}
  if(state.brush==='life')for(let k=0;k<12;k++)state.agents.push({x:i+(Math.random()-.5)*6,y:j+(Math.random()-.5)*6,hp:80,kind:'herbívoro'});
  drawSomatic();log(`Intervención somática: ${state.brush} en ${i},${j}`)});
 $('somaticStep').addEventListener('click',somaticStep);$('somaticReset').addEventListener('click',()=>resetSomatic(true));
 $('somaticRun').addEventListener('click',e=>{if(state.timer){clearInterval(state.timer);state.timer=null;e.target.textContent='Auto'}else{state.timer=setInterval(somaticStep,160);e.target.textContent='Parar'}});
 setInterval(()=>{if(state.active==='novagenesis'||state.active==='novaterra')renderActive()},900);
+// --- Mejora integral: capas, búsqueda, clima, pincel y filtros ---
+state.layers={fertile:true,antimatter:true,blackholes:true,galaxies:true};
+state.atmosphere=70;state.ocean=60;state.brushSize=3;state.somaticSpeed=160;
+const genesisTools=document.createElement('div');genesisTools.className='brushes';
+genesisTools.innerHTML='<strong style="align-self:center">Capas:</strong>'+[['fertile','Fértil/vida'],['antimatter','Antimateria'],['blackholes','Agujeros negros'],['galaxies','Galaxias']].map(([id,label])=>`<button data-layer="${id}" class="active">${label}</button>`).join('')+'<button id="findFertile">Buscar fértil</button><button id="findBlackhole">Buscar agujero negro</button>';
+$('genesisCanvas').before(genesisTools);
+document.querySelectorAll('[data-layer]').forEach(b=>b.addEventListener('click',()=>{state.layers[b.dataset.layer]=!state.layers[b.dataset.layer];b.classList.toggle('active',state.layers[b.dataset.layer]);drawGenesis()}));
+const visibleObjectsBase=visibleObjects;
+visibleObjects=function(c){return visibleObjectsBase(c).filter(o=>{
+ if(!state.layers.fertile&&o.level>=2)return false;
+ if(!state.layers.antimatter&&o.kind==='antimateria')return false;
+ if(!state.layers.blackholes&&o.kind==='agujero negro')return false;
+ if(!state.layers.galaxies&&o.kind.includes('galaxia'))return false;
+ return true})};
+function findObject(kind){let best=null;for(let cy=-3;cy<=3&&!best;cy++)for(let cx=-3;cx<=3;cx++){best=chunkObjects(cx,cy).find(o=>o.kind===kind);if(best)break}
+ if(best){state.camera.genesis={x:best.x,y:best.y,zoom:kind.includes('planeta')?2.2:.8};state.selected=best.id;$('genesisInfo').innerHTML=`<strong>${best.kind} · ${best.id}</strong><br>${best.info}`;drawGenesis();log('Centrado en '+best.kind)}}
+$('findFertile').addEventListener('click',()=>findObject('planeta fértil'));
+$('findBlackhole').addEventListener('click',()=>findObject('agujero negro'));
+const terraClimate=document.createElement('div');terraClimate.className='brushes';
+terraClimate.innerHTML='<label>Atmósfera <input id="atmoRange" type="range" min="0" max="100" value="70"></label><label>Océano <input id="oceanRange" type="range" min="0" max="100" value="60"></label><button id="terraStorm">Tormenta global</button><button id="terraVolcano">Volcanes</button>';
+$('terraCanvas').before(terraClimate);
+$('atmoRange').addEventListener('input',e=>{state.atmosphere=Number(e.target.value);drawTerra()});
+$('oceanRange').addEventListener('input',e=>{state.ocean=Number(e.target.value);drawTerra()});
+$('terraStorm').addEventListener('click',()=>{for(let i=0;i<90;i++)state.particles.push({x:(Math.random()-.5)*1.5,y:(Math.random()-.5)*1.5,vx:(Math.random()-.5)*.02,vy:.01+Math.random()*.02,r:2+Math.random()*3,life:70,color:'#bde0fe'});state.planetHealth=Math.max(0,state.planetHealth-4);drawTerra()});
+$('terraVolcano').addEventListener('click',()=>{for(let i=0;i<12;i++)state.craters.push({x:(Math.random()-.5)*1.4,y:(Math.random()-.5)*1.4,r:.025+Math.random()*.04});state.planetHealth=Math.max(0,state.planetHealth-8);drawTerra()});
+const somaticTools=document.createElement('div');somaticTools.className='brushes';
+somaticTools.innerHTML='<label>Pincel <input id="brushSize" type="range" min="1" max="9" value="3"></label><label>Velocidad <input id="somaticSpeed" type="range" min="40" max="500" step="20" value="160"></label><button id="somaticMeteor">Meteorito</button><button id="somaticFlood">Inundación</button><button id="somaticPlague">Radiación</button>';
+$('somaticCanvas').before(somaticTools);
+$('brushSize').addEventListener('input',e=>state.brushSize=Number(e.target.value));
+$('somaticSpeed').addEventListener('input',e=>{state.somaticSpeed=Number(e.target.value);if(state.timer){clearInterval(state.timer);state.timer=setInterval(somaticStep,state.somaticSpeed)}});
+function somaticDisaster(kind){const rows=state.somatic.length,cols=state.somatic[0].length,cx=Math.floor(Math.random()*cols),cy=Math.floor(Math.random()*rows);
+ for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){const d=Math.hypot(i-cx,j-cy);if(kind==='meteor'&&d<12)state.somatic[j][i]=d<5?'fire':'rock';if(kind==='flood'&&d<28&&Math.random()<.7)state.somatic[j][i]='water';if(kind==='radiation'&&d<20&&Math.random()<.5)state.somatic[j][i]='energy'}
+ drawSomatic();log('Desastre somático: '+kind)}
+$('somaticMeteor').addEventListener('click',()=>somaticDisaster('meteor'));
+$('somaticFlood').addEventListener('click',()=>somaticDisaster('flood'));
+$('somaticPlague').addEventListener('click',()=>somaticDisaster('radiation'));
+const atlasTools=document.createElement('div');atlasTools.className='brushes';
+atlasTools.innerHTML='<label>Nivel mínimo <select id="atlasMin"><option value="0">0</option><option value="2">2 fértil</option><option value="3">3 químico</option><option value="4">4 prebiótico</option></select></label>';
+$('atlasList').before(atlasTools);
+$('atlasMin').addEventListener('change',()=>drawAtlas());
+const drawAtlasBase=drawAtlas;
+drawAtlas=function(){const min=Number($('atlasMin')?.value||0);const old=state.markers;state.markers=old.filter(m=>m.level>=min);drawAtlasBase();state.markers=old};
+
 generate();
